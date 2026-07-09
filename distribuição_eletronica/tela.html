@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distribuição Eletrônica</title>
+<link rel="stylesheet" href="icons/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+     box-sizing: border-box; margin: 0; padding: 0; 
+  }
+
+  :root {
+    --bg: #08090f; --surface: #0e1018; --card: #13161f; --card-border: #1e2233;
+    --accent: #4f8ef7; --accent-glow: rgba(79,142,247,0.18); --accent-dim: #2a5cbf;
+    --text: #e8eaf2; --muted: #6b7194; --muted2: #3a3f58;
+    --green: #3fcf7a; --green-dim: rgba(63,207,122,0.12);
+    --amber: #f5a623; --amber-dim: rgba(245,166,35,0.12);
+    --purple: #a78bfa; --purple-dim: rgba(167,139,250,0.12);
+    --radius: 14px; --mono: 'Space Mono', monospace; --sans: 'Space Grotesk', sans-serif;
+  }
+
+  body {
+    background: var(--bg); font-family: var(--sans); color: var(--text);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 2rem 1rem; overflow-x: hidden;
+  }
+
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(79,142,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none; z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; width: 100%; max-width: 500px; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 1.75rem; }
+
+  .header-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 56px; height: 56px; border-radius: 16px;
+    background: linear-gradient(135deg, #1a2a4a, #0f1a30);
+    border: 1px solid #1e3560; margin-bottom: 1rem; position: relative;
+  }
+
+  .header-icon::after {
+    content: ''; position: absolute; inset: -1px; border-radius: 17px;
+    background: linear-gradient(135deg, rgba(79,142,247,0.4), transparent 60%);
+    pointer-events: none;
+  }
+
+  .header-icon i { font-size: 26px; color: var(--accent); animation: spin 12s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.5px; }
+  .header h1 span { color: var(--accent); }
+  .header-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* Card */
+  .card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 1.75rem; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.6;
+  }
+
+  .field-label {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 0.6rem; display: flex; align-items: center; gap: 6px;
+  }
+
+  .field-label i { color: var(--accent); font-size: 11px; }
+
+  /* Seletor de método */
+  .method-selector {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.25rem;
+  }
+
+  .method-btn {
+    background: var(--surface); border: 1px solid var(--card-border);
+    border-radius: 10px; padding: 10px 8px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    transition: border-color 0.18s, background 0.18s; font-family: var(--sans);
+  }
+
+  .method-btn:hover { border-color: var(--muted2); background: #161926; }
+  .method-btn.active { border-color: var(--accent); background: var(--accent-glow); }
+  .method-btn .m-icon { font-size: 16px; }
+  .method-btn[data-method="bohr"] .m-icon { color: var(--green); }
+  .method-btn[data-method="pauling"] .m-icon { color: var(--amber); }
+  .method-btn[data-method="spdf"] .m-icon { color: var(--purple); }
+  .method-btn .m-name { font-size: 0.72rem; font-weight: 700; color: var(--text); letter-spacing: 0.03em; }
+  .method-btn .m-desc { font-size: 0.65rem; color: var(--muted); text-align: center; line-height: 1.3; }
+  .method-btn.active .m-name { color: var(--accent); }
+
+  /* Descrição do método ativo */
+  .method-info {
+    background: var(--surface); border: 1px solid var(--card-border);
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 1.25rem;
+    font-size: 0.72rem; color: var(--muted); line-height: 1.5;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .method-info i { margin-top: 1px; flex-shrink: 0; }
+
+  /* Input */
+  .input-row { display: flex; gap: 10px; margin-bottom: 1.25rem; }
+  input#inputZ {
+    flex: 1; background: var(--surface); border: 1px solid var(--card-border);
+    border-radius: 10px; color: var(--text); font-family: var(--mono); font-size: 1rem;
+    padding: 0.7rem 1rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+  input#inputZ::-webkit-outer-spin-button, input#inputZ::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input#inputZ::placeholder { color: var(--muted2); }
+  input#inputZ:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+  .btn-run {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 0.7rem 1.2rem; font-family: var(--sans); font-size: 0.875rem; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 7px;
+    transition: background 0.18s, transform 0.12s; white-space: nowrap;
+  }
+  .btn-run:hover { background: #3a7aed; }
+  .btn-run:active { transform: scale(0.97); }
+  .btn-run i { font-size: 12px; }
+
+  /* Resultado */
+  .resultado {
+    background: var(--surface); border: 1px solid var(--card-border);
+    border-radius: 10px; padding: 1.25rem; min-height: 100px; margin-bottom: 1rem;
+  }
+  .elem-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 0.5rem; }
+  #elemento { font-family: var(--mono); font-size: 1.3rem; font-weight: 700; letter-spacing: -0.5px; }
+  .elem-badge {
+    font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+    letter-spacing: 0.06em; text-transform: uppercase; display: none;
+  }
+  .elem-badge.visible { display: inline-block; }
+  .elem-badge.bohr   { background: var(--green-dim);  color: var(--green); }
+  .elem-badge.pauling { background: var(--amber-dim); color: var(--amber); }
+  .elem-badge.spdf   { background: var(--purple-dim); color: var(--purple); }
+
+  #config {
+    font-family: var(--mono); font-size: 0.8rem; color: var(--muted);
+    line-height: 1.8; word-break: break-all;
+  }
+  #config .camada  { color: var(--accent); font-weight: 700; }
+  #config .shell   { color: var(--green); }
+  #config .sublvl  { color: var(--purple); }
+  #config .exp     { color: var(--text); font-size: 0.68rem; vertical-align: super; }
+
+  /* Pills camadas */
+  .orbital-diagram { margin-top: 1rem; display: none; }
+  .orbital-diagram.visible { display: block; }
+  .orb-label {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 0.7rem; display: flex; align-items: center; gap: 6px;
+  }
+  .orb-label i { font-size: 10px; }
+  .shells-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+  .shell-pill {
+    background: var(--surface); border: 1px solid var(--card-border);
+    border-radius: 8px; padding: 5px 11px; font-size: 0.76rem; font-family: var(--mono);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .shell-pill .shell-dot { width: 6px; height: 6px; border-radius: 50%; opacity: 0.6; flex-shrink: 0; }
+  .shell-pill.bohr-pill   .shell-dot { background: var(--green); }
+  .shell-pill.pauling-pill .shell-dot { background: var(--amber); }
+  .shell-pill.spdf-pill   .shell-dot { background: var(--purple); }
+  .shell-pill .shell-name { font-weight: 700; font-size: 0.7rem; }
+  .shell-pill.bohr-pill   .shell-name { color: var(--green); }
+  .shell-pill.pauling-pill .shell-name { color: var(--amber); }
+  .shell-pill.spdf-pill   .shell-name { color: var(--purple); }
+  .shell-pill .shell-count { color: var(--text); font-weight: 600; }
+
+  /* Ações */
+  .actions { display: flex; justify-content: flex-end; margin-top: 1rem; }
+  .btn-clear {
+    background: transparent; color: var(--muted); border: 1px solid var(--muted2);
+    border-radius: 8px; padding: 0.45rem 0.9rem; font-family: var(--sans);
+    font-size: 0.8rem; font-weight: 500; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; transition: color 0.2s, border-color 0.2s;
+  }
+  .btn-clear:hover { color: var(--text); border-color: var(--muted); }
+  .btn-clear i { font-size: 11px; }
+
+  .footer { text-align: center; margin-top: 1.5rem; font-size: 0.72rem; color: var(--muted2); letter-spacing: 0.05em; }
+
+  h1, h2, span, p{
+    cursor: default;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-icon"><i class="fa-solid fa-atom"></i></div>
+    <h1>Distribuição <span>Eletrônica</span></h1>
+    <p class="header-sub">Tabela Periódica · Estrutura Atômica</p>
+  </div>
+
+  <div class="card">
+
+    <!-- Seletor de método -->
+    <div class="field-label"><i class="fa-solid fa-sliders"></i> Método de distribuição</div>
+    <div class="method-selector">
+      <button class="method-btn active" data-method="bohr" onclick="setMethod('bohr')">
+        <i class="fa-solid fa-circle-nodes m-icon"></i>
+        <span class="m-name">Bohr</span>
+        <span class="m-desc">Camadas K, L, M, N...</span>
+      </button>
+      <button class="method-btn" data-method="pauling" onclick="setMethod('pauling')">
+        <i class="fa-solid fa-diagram-project m-icon"></i>
+        <span class="m-name">Pauling</span>
+        <span class="m-desc">Diagrama diagonal spdf</span>
+      </button>
+      <button class="method-btn" data-method="spdf" onclick="setMethod('spdf')">
+        <i class="fa-solid fa-superscript m-icon"></i>
+        <span class="m-name">Subníveis</span>
+        <span class="m-desc">Notação 1s² 2s² 2p⁶...</span>
+      </button>
+    </div>
+
+    <div class="method-info" id="methodInfo">
+      <i class="fa-solid fa-circle-info" style="color:var(--green)"></i>
+      <span id="methodInfoText">Preenche as camadas K→L→M→N pela capacidade máxima (2, 8, 18, 32...). Modelo didático simples.</span>
+    </div>
+
+    <!-- Input -->
+    <div class="field-label" style="margin-top:0.25rem"><i class="fa-solid fa-hashtag"></i> Número Atômico (Z)</div>
+    <div class="input-row">
+      <input id="inputZ" type="number" min="1" max="118" placeholder="Ex: 26 (Ferro)">
+      <button class="btn-run" onclick="calcular()">
+        <i class="fa-solid fa-play"></i> Executar
+      </button>
+    </div>
+
+    <!-- Resultado -->
+    <div class="resultado">
+      <div class="elem-row">
+        <h2 id="elemento">—</h2>
+        <span class="elem-badge bohr" id="badge">Bohr</span>
+      </div>
+      <p id="config">Aguardando um número atômico...</p>
+    </div>
+
+    <!-- Diagrama de camadas -->
+    <div class="orbital-diagram" id="orbitalDiagram">
+      <div class="orb-label"><i class="fa-solid fa-layer-group"></i> Distribuição</div>
+      <div class="shells-grid" id="shellsGrid"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-clear" onclick="limpar()">
+        <i class="fa-solid fa-rotate-left"></i> Limpar
+      </button>
+    </div>
+  </div>
+
+  <p class="footer">Z de 1 (Hidrogênio) a 118 (Oganessônio)</p>
+</div>
+
+<script src="script.js"></script>
+<script>
+if (typeof calcular === 'undefined') {
+
+  // ── Dados dos elementos ──
+  const nomes = {
+    1:"Hidrogênio",2:"Hélio",3:"Lítio",4:"Berílio",5:"Boro",6:"Carbono",7:"Nitrogênio",
+    8:"Oxigênio",9:"Flúor",10:"Neônio",11:"Sódio",12:"Magnésio",13:"Alumínio",14:"Silício",
+    15:"Fósforo",16:"Enxofre",17:"Cloro",18:"Argônio",19:"Potássio",20:"Cálcio",21:"Escândio",
+    22:"Titânio",23:"Vanádio",24:"Cromo",25:"Manganês",26:"Ferro",27:"Cobalto",28:"Níquel",
+    29:"Cobre",30:"Zinco",31:"Gálio",32:"Germânio",33:"Arsênio",34:"Selênio",35:"Bromo",
+    36:"Criptônio",37:"Rubídio",38:"Estrôncio",39:"Ítrio",40:"Zircônio",41:"Nióbio",
+    42:"Molibdênio",43:"Tecnécio",44:"Rutênio",45:"Ródio",46:"Paládio",47:"Prata",48:"Cádmio",
+    49:"Índio",50:"Estanho",51:"Antimônio",52:"Telúrio",53:"Iodo",54:"Xenônio",55:"Césio",
+    107: ("Bóhrio", "Bh"), 108: ("Hássio", "Hs"),
+    107: ("Bóhrio", "Bh"), 108: ("Hássio", "Hs"),
+    56:"Bário",57:"Lantânio",58:"Cério",59:"Praseodímio",60:"Neodímio",61:"Promécio",62:"Samário",63:"Európio",64:"Gadolínio",65:"Térbio",66:"Disprósio",67:"Hólmio",68:"Érbio",69:"Túlio",70:"Itérbio",71:"Lutécio",72:"Háfnio",73:"Tântalo",74:"Tungstênio",75:"Rênio",76:"Ósmio",77:"Irídio",78:"Platina",79:"Ouro",80:"Mercúrio",81:"Tálio",82:"Chumbo",83:"Bismuto",84:"Polônio",85:"Astato",86:"Radônio",87:"Frâncio",88:"Rádio",89:"Actínio",90:"Tório",91:"Protactínio",92:"Urânio",93:"Netúnio",94:"Plutônio",95:"Amerício",96:"Cúrio",97:"Berquélio",98:"Califórnio",99:"Einstênio",100:"Férmio",101:"Mendelévio",102:"Nobélio",103:"Laurêncio",104:"Rutherfórdio",105:"Dúbnio",106:"Seabórgio",107:"Bóhrio",108:"Hássio",109:"Meitnério",110:"Darmstádio",111:"Roentgênio",112:"Copernício",113:"Nihônio",114:"Fleróvio",115:"Moscóvio",116:"Livermório",117:"Tenessino",
+    118:"Oganessônio"
+  };
+  const simbolos = {
+    1:"H",2:"He",3:"Li",4:"Be",5:"B",6:"C",7:"N",8:"O",9:"F",10:"Ne",
+    11:"Na",12:"Mg",13:"Al",14:"Si",15:"P",16:"S",17:"Cl",18:"Ar",19:"K",20:"Ca",
+    21:"Sc",22:"Ti",23:"V",24:"Cr",25:"Mn",26:"Fe",27:"Co",28:"Ni",29:"Cu",30:"Zn",
+    31:"Ga",32:"Ge",33:"As",34:"Se",35:"Br",36:"Kr",37:"Rb",38:"Sr",39:"Y",40:"Zr",
+    41:"Nb",42:"Mo",43:"Tc",44:"Ru",45:"Rh",46:"Pd",47:"Ag",48:"Cd",49:"In",50:"Sn",
+    51:"Sb",52:"Te",53:"I",54:"Xe",55:"Cs",56:"Ba",57:"La",58:"Ce",59:"Pr",60:"Nd",61:"Pm",62:"Sm",63:"Eu",64:"Gd",65:"Tb",66:"Dy",67:"Ho",68:"Er",69:"Tm",70:"Yb",71:"Lu",72:"Hf",73:"Ta",74:"W",75:"Re",76:"Os",77:"Ir",78:"Pt",79:"Au",80:"Hg",81:"Tl",
+    113: ("Nihônio", "Nh"), 114: ("Fleróvio", "Fl"),
+    82:"Pb",83:"Bi",84:"Po",85:"At",86:"Rn",87:"Fr",88:"Ra",89:"Ac",90:"Th",91:"Pa",92:"U",93:"Np",94:"Pu",95:"Am",96:"Cm",97:"Bk",98:"Cf",99:"Es",100:"Fm",101:"Md",102:"No",103:"Lr",104:"Rf",105:"Db",106:"Sg",107:"Bh",108:"Hs",109:"Mt",110:"Ds",111:"Rg",112:"Cn",113:"Nh",114:"Fl",115:"Mc",116:"Lv",117:"Ts",118:"Og"
+  };
+
+  // ── Método Bohr: camadas ──
+  const shellNames = ["K","L","M","N","O","P","Q"];
+  const shellMax   = [2, 8, 18, 32, 32, 18, 8];
+  function distribuirBohr(Z) {
+    let e = Z, shells = [];
+    for (let i = 0; i < shellMax.length && e > 0; i++) {
+      const n = Math.min(e, shellMax[i]);
+      shells.push({ nome: shellNames[i], qtd: n });
+      e -= n;
+    }
+    return shells;
+  }
+
+  // ── Método Pauling / Subníveis (ordem de Madelung) ──
+  // Subníveis em ordem de preenchimento: (n+l) crescente, depois n crescente
+  const ordemPauling = [
+    [1,0],[2,0],[2,1],[3,0],[3,1],[4,0],[3,2],
+    [4,1],[5,0],[4,2],[5,1],[6,0],[4,3],[5,2],
+    [6,1],[7,0],[5,3],[6,2],[7,1],[6,3],[7,2],[7,3]
+  ];
+  const nomeSublvl = ['s','p','d','f'];
+  const maxSublvl  = [2, 6, 10, 14];
+
+  function distribuirPauling(Z) {
+    let e = Z, sublevels = [];
+    for (const [n, l] of ordemPauling) {
+      if (e <= 0) break;
+      const qtd = Math.min(e, maxSublvl[l]);
+      sublevels.push({ n, l, qtd });
+      e -= qtd;
+    }
+    return sublevels;
+  }
+
+  // ── Estado ──
+  let metodoAtual = 'bohr';
+
+  const methodInfos = {
+    bohr:    { color: 'var(--green)',  text: 'Preenche as camadas K→L→M→N pela capacidade máxima (2, 8, 18, 32...). Modelo didático simples.' },
+    pauling: { color: 'var(--amber)',  text: 'Diagrama de Pauling (regra de Madelung): preenche subníveis em ordem de (n+l) crescente — 1s, 2s, 2p, 3s, 3p, 4s, 3d...' },
+    spdf:    { color: 'var(--purple)', text: 'Notação eletrônica completa por subníveis (1s² 2s² 2p⁶...) usando a mesma ordem do diagrama de Pauling.' }
+  };
+
+  window.setMethod = function(m) {
+    metodoAtual = m;
+    document.querySelectorAll('.method-btn').forEach(b => b.classList.toggle('active', b.dataset.method === m));
+    const info = methodInfos[m];
+    document.getElementById('methodInfo').querySelector('i').style.color = info.color;
+    document.getElementById('methodInfoText').textContent = info.text;
+    // Recalcular se já tem valor
+    const Z = parseInt(document.getElementById('inputZ').value);
+    if (Z >= 1 && Z <= 118) calcular();
+  };
+
+  window.calcular = function() {
+    const Z = parseInt(document.getElementById('inputZ').value);
+    const elEl  = document.getElementById('elemento');
+    const cfgEl = document.getElementById('config');
+    const badge = document.getElementById('badge');
+    const diag  = document.getElementById('orbitalDiagram');
+    const grid  = document.getElementById('shellsGrid');
+
+    if (!Z || Z < 1 || Z > 118) {
+      elEl.textContent = '!';
+      cfgEl.innerHTML  = '<span style="color:#f07">Insira um Z válido entre 1 e 118.</span>';
+      badge.classList.remove('visible');
+      diag.classList.remove('visible');
+      return;
+    }
+
+    const nomeSim = nomes[Z] ? `${Z} · ${simbolos[Z] || '?'} — ${nomes[Z]}` : `Z = ${Z}`;
+    elEl.textContent = nomeSim;
+    badge.classList.add('visible');
+    badge.className = 'elem-badge visible ' + metodoAtual;
+
+    const labelMap = { bohr: 'Bohr', pauling: 'Pauling', spdf: 'Subníveis' };
+    badge.textContent = labelMap[metodoAtual];
+
+    if (metodoAtual === 'bohr') {
+      const shells = distribuirBohr(Z);
+      cfgEl.innerHTML = shells.map(s =>
+        `<span class="camada">${s.nome}</span><span class="shell"> = ${s.qtd}e⁻</span>`
+      ).join('  ');
+      grid.innerHTML = shells.map(s =>
+        `<div class="shell-pill bohr-pill">
+          <span class="shell-dot"></span>
+          <span class="shell-name">${s.nome}</span>
+          <span class="shell-count">${s.qtd}e⁻</span>
+        </div>`
+      ).join('');
+
+    } else {
+      // Pauling e spdf usam a mesma distribuição por subníveis
+      const subs = distribuirPauling(Z);
+
+      if (metodoAtual === 'pauling') {
+        // Agrupa por n para exibir como camada no diagrama
+        const porCamada = {};
+        for (const s of subs) {
+          if (!porCamada[s.n]) porCamada[s.n] = [];
+          porCamada[s.n].push(s);
+        }
+        cfgEl.innerHTML = subs.map(s =>
+          `<span class="camada">${s.n}${nomeSublvl[s.l]}</span><span class="sublvl"><span class="exp">${s.qtd}</span> </span>`
+        ).join(' ');
+        grid.innerHTML = Object.entries(porCamada).map(([n, arr]) => {
+          const total = arr.reduce((a,b) => a + b.qtd, 0);
+          const detail = arr.map(s => `${s.n}${nomeSublvl[s.l]}<sup>${s.qtd}</sup>`).join(' ');
+          return `<div class="shell-pill pauling-pill" title="${detail}">
+            <span class="shell-dot"></span>
+            <span class="shell-name">n=${n}</span>
+            <span class="shell-count">${total}e⁻</span>
+          </div>`;
+        }).join('');
+
+      } else {
+        // spdf: notação padrão
+        cfgEl.innerHTML = subs.map(s =>
+          `<span class="camada">${s.n}${nomeSublvl[s.l]}</span><sup class="exp">${s.qtd}</sup>`
+        ).join(' ');
+        grid.innerHTML = subs.map(s =>
+          `<div class="shell-pill spdf-pill">
+            <span class="shell-dot"></span>
+            <span class="shell-name">${s.n}${nomeSublvl[s.l]}</span>
+            <span class="shell-count">${s.qtd}e⁻</span>
+          </div>`
+        ).join('');
+      }
+    }
+
+    diag.classList.add('visible');
+  };
+
+  window.limpar = function() {
+    document.getElementById('inputZ').value = '';
+    document.getElementById('elemento').textContent = '—';
+    document.getElementById('config').textContent = 'Aguardando um número atômico...';
+    document.getElementById('badge').classList.remove('visible');
+    document.getElementById('orbitalDiagram').classList.remove('visible');
+    document.getElementById('inputZ').focus();
+  };
+
+  document.getElementById('inputZ').addEventListener('keydown', e => {
+    if (e.key === 'Enter') calcular();
+  });
+}
+</script>
+</body>
+</html>
