@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>⚡ Space Defender - Edição Extrema Otimizada</title>
+    <style>
+        /* --- ESTILOS GERAIS E VARIÁVEIS --- */
+        :root {
+            --cor-neon: #4af6c7;
+            --cor-inimigo: #ff4757;
+            --cor-boss: #ff9f43;
+            --cor-bg: #0b0b1e;
+            --cor-sidebar: #13132c;
+            --cor-texto: #ffffff;
+            --transicao: all 0.3s ease;
+        }
+
+        body {
+            background-color: var(--cor-bg);
+            color: var(--cor-texto);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- TEMA CLARO --- */
+        body.tema-claro {
+            --cor-neon: #3742fa;
+            --cor-inimigo: #ff6b81;
+            --cor-boss: #ee5253;
+            --cor-bg: #f1f2f6;
+            --cor-sidebar: #ffffff;
+            --cor-texto: #2f3542;
+        }
+        body.tema-claro canvas {
+            background-color: #ffffff;
+            border-color: var(--cor-neon);
+        }
+        body.tema-claro .placar-superior {
+            color: #2f3542 !important;
+        }
+        body.tema-claro .sobreposicao-canvas p {
+            color: #ffffff;
+        }
+        body.tema-claro dialog {
+            background: #ffffff;
+            color: #2f3542;
+        }
+
+        /* --- BARRA LATERAL --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--cor-sidebar);
+            border-right: 2px solid var(--cor-neon);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+            z-index: 10;
+            position: absolute;
+            top: 0;
+            left: -304px;
+            height: 100vh;
+            box-sizing: border-box;
+            transition: var(--transicao);
+        }
+
+        .sidebar.aberta {
+            left: 0;
+        }
+
+        .sidebar h2 {
+            color: var(--cor-neon);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .secao-highscore {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px dashed var(--cor-neon);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .secao-highscore h3 {
+            margin: 0 0 8px 0;
+            font-size: 15px;
+            color: var(--cor-neon);
+            text-align: center;
+        }
+        .secao-highscore p {
+            margin: 4px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-sidebar {
+            background: transparent;
+            border: 1px solid var(--cor-neon);
+            color: inherit;
+            padding: 12px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: var(--transicao);
+        }
+
+        .btn-sidebar:hover {
+            background-color: var(--cor-neon);
+            color: #000;
+        }
+
+        /* --- BOTÃO HAMBÚRGUER --- */
+        .btn-gatilho-menu {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--var-sidebar, var(--cor-sidebar));
+            border: 2px solid var(--cor-neon);
+            color: var(--cor-neon);
+            font-size: 24px;
+            padding: 5px 12px;
+            cursor: pointer;
+            border-radius: 5px;
+            z-index: 11;
+        }
+
+        /* --- CONTEÚDO PRINCIPAL --- */
+        .conteudo-principal {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 100%;
+        }
+
+        .tela {
+            display: none;
+            text-align: center;
+            width: 100%;
+            max-width: 600px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tela.ativa {
+            display: block;
+        }
+
+        /* --- GRIDS E BOTÕES --- */
+        .grid-fases {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .btn-fase {
+            background: #1e1e3f;
+            border: 1px solid var(--cor-neon);
+            color: white;
+            padding: 15px 0;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: var(--transicao);
+        }
+
+        .btn-fase:hover:not(:disabled) {
+            background: var(--cor-neon);
+            color: black;
+            transform: scale(1.05);
+        }
+
+        .btn-fase:disabled {
+            background: #0f0f26;
+            border-color: #333355;
+            color: #555577;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-grande {
+            padding: 15px 30px;
+            font-size: 18px;
+            margin: 10px;
+            cursor: pointer;
+            border-radius: 8px;
+            border: 2px solid var(--cor-neon);
+            background: transparent;
+            color: inherit;
+            font-weight: bold;
+            transition: var(--transicao);
+        }
+
+        .btn-grande:hover:not(:disabled) {
+            background: var(--cor-neon);
+            color: black;
+            box-shadow: 0 0 10px var(--cor-neon);
+        }
+
+        .btn-grande:disabled {
+            border-color: #444;
+            color: #666;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* --- ÁREA DO JOGO --- */
+        .container-jogo {
+            position: relative;
+            width: 600px;
+            margin: 0 auto;
+        }
+
+        canvas {
+            background-color: #020208;
+            border: 3px solid var(--cor-neon);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            display: block;
+        }
+
+        .interface-over-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            padding: 15px;
+        }
+
+        .placar-superior {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--cor-texto);
+            transition: var(--transicao);
+        }
+
+        /* BARRA DE VIDA DO CHEFÃO */
+        .container-hud-boss {
+            width: 80%;
+            margin: 5px auto 0 auto;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #ff4757;
+            padding: 2px;
+            border-radius: 4px;
+            display: none;
+        }
+        .barra-boss {
+            height: 10px;
+            background: linear-gradient(90deg, #ff4757, #ff9f43);
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        .botoes-inferiores {
+            margin-top: auto;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            pointer-events: auto;
+        }
+
+        .btn-ingame {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.5);
+            color: white;
+            padding: 8px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 12px;
+            transition: var(--transicao);
+        }
+        .btn-ingame:hover {
+            border-color: white;
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* --- SOBREPOSIÇÕES --- */
+        .sobreposicao-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            pointer-events: auto;
+            border: 3px solid transparent;
+            box-sizing: border-box;
+        }
+
+        .sobreposicao-canvas.ativa {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .sobreposicao-canvas h1 {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .texto-vitoria { color: #4af6c7; text-shadow: 0 0 15px #4af6c7; }
+        .texto-derrota { color: #ff4757; text-shadow: 0 0 15px #ff4757; }
+        .texto-pausa { color: #ffff44; text-shadow: 0 0 15px #ffff44; animation: piscar 1.5s infinite; }
+
+        @keyframes piscar {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* --- DIALOG MODAL CUSTOMIZADO --- */
+        dialog {
+            background: #13132c;
+            color: white;
+            border: 2px solid var(--cor-neon);
+            border-radius: 8px;
+            padding: 20px 30px;
+            text-align: center;
+            box-shadow: 0 0 25px rgba(0,0,0,0.7);
+            max-width: 400px;
+        }
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.7);
+        }
+        dialog h2 {
+            margin-top: 0;
+            color: var(--cor-neon);
+        }
+        dialog button {
+            background: transparent;
+            border: 1px solid var(--cor-neon);
+            color: inherit;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: var(--transicao);
+        }
+        dialog button:hover {
+            background: var(--cor-neon);
+            color: black;
+        }
+    </style>
+</head>
+<body>
+
+    <button class="btn-gatilho-menu" onclick="alternarSidebar()">☰</button>
+
+    <!-- BARRA LATERAL -->
+    <div class="sidebar" id="sidebarMenu">
+        <h2>🛠️ Painel</h2>
+        
+        <!-- Histórico de Melhor Pontuação -->
+        <div class="secao-highscore">
+            <h3>🏆 Recordes</h3>
+            <p><span>Fácil:</span> <strong id="hs-facil">0</strong></p>
+            <p><span>Normal:</span> <strong id="hs-normal">0</strong></p>
+            <p><span>Difícil:</span> <strong id="hs-dificil">0</strong></p>
+        </div>
+
+        <button class="btn-sidebar" onclick="mudarTela('tela-menu')">Início / Menu</button>
+        <button class="btn-sidebar" onclick="mudarTela('tela-config')">Tema do Jogo</button>
+        <button class="btn-sidebar" onclick="mudarTela('tela-sobre')">Sobre o App</button>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="conteudo-principal">
+
+        <!-- TELA A: MENU INICIAL -->
+        <div id="tela-menu" class="tela ativa">
+            <h1 style="color: var(--cor-neon); text-shadow: 0 0 10px var(--cor-neon);">SPACE DEFENDER</h1>
+            <h3>Escolha a Dificuldade Base:</h3>
+            <button class="btn-grande" id="btn-dif-facil" onclick="selecionarDificuldade('facil')">Fácil</button>
+            <button class="btn-grande" id="btn-dif-normal" onclick="selecionarDificuldade('normal')">Normal</button>
+            <button class="btn-grande" id="btn-dif-dificil" onclick="selecionarDificuldade('dificil')">Difícil</button>
+        </div>
+
+        <!-- TELA B: SELEÇÃO DE ESTÁDIOS -->
+        <div id="tela-fases" class="tela">
+            <h1 id="titulo-dificuldade">Fases</h1>
+            <p>Selecione um estágio para iniciar o combate (Estágio 20 possui o CHEFÃO!):</p>
+            <div class="grid-fases" id="container-fases"></div>
+            <br>
+            <button class="btn-grande" onclick="mudarTela('tela-menu')">Voltar</button>
+        </div>
+
+        <!-- TELA C: GAMEPLAY -->
+        <div id="tela-jogo" class="tela">
+            <div class="container-jogo">
+                
+                <canvas id="telaJogo" width="600" height="450"></canvas>
+
+                <!-- Interface de Placar e Botões In-Game -->
+                <div class="interface-over-canvas">
+                    <div class="placar-superior">
+                        <span>Estádio: <span id="faseTxt">1</span></span>
+                        <span>Pontos: <span id="pontosTxt">0</span></span>
+                        <span>Vidas: <span id="vidasTxt">5</span></span>
+                    </div>
+
+                    <!-- Barra do Boss -->
+                    <div class="container-hud-boss" id="hudBoss">
+                        <div style="font-size:11px; text-align:center; color:#ff4757; font-weight:bold; margin-bottom:2px;">⚠️ ALERTA DE CHEFÃO ⚠️</div>
+                        <div class="barra-boss" id="barraBoss"></div>
+                    </div>
+                    
+                    <div class="botoes-inferiores">
+                        <button class="btn-ingame" id="btnPausa" onclick="alternarPausa()">⏸️ Pausar</button>
+                        <button class="btn-ingame" onclick="recomeçarEstadio()">🔄 Recomeçar</button>
+                        <button class="btn-ingame" onclick="sairDoJogo()">🚪 Sair</button>
+                    </div>
+                </div>
+
+                <!-- Tela de Sobreposição: VITÓRIA -->
+                <div id="overlay-vitoria" class="sobreposicao-canvas">
+                    <h1 class="texto-vitoria">ESTÁDIO SUPERADO!</h1>
+                    <p id="msg-vitoria">Pronto para a próxima etapa?</p>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-grande" onclick="avançarNivel()">Próximo Nível 👉</button>
+                        <button class="btn-grande" onclick="sairDoJogo()">Menu</button>
+                    </div>
+                </div>
+
+                <!-- Tela de Sobreposição: GAME OVER -->
+                <div id="overlay-derrota" class="sobreposicao-canvas">
+                    <h1 class="texto-derrota">SISTEMA FALHOU</h1>
+                    <p>Sua nave foi obliterada pelas forças inimigas.</p>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-grande" onclick="recomeçarEstadio()">🔄 Tentar Novamente</button>
+                        <button class="btn-grande" onclick="sairDoJogo()">Menu</button>
+                    </div>
+                </div>
+
+                <!-- Tela de Sobreposição: PAUSA -->
+                <div id="overlay-pausa" class="sobreposicao-canvas">
+                    <h1 class="texto-pausa">JOGO PAUSADO</h1>
+                    <p>Sistemas em espera. O universo aguarda seu retorno.</p>
+                    <button class="btn-grande" onclick="alternarPausa()">▶️ Continuar Combatendo</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TELA D: CONFIGURAÇÕES -->
+        <div id="tela-config" class="tela">
+            <h1>⚙️ Tema</h1>
+            <button class="btn-grande" onclick="alternarTema()">Alternar Tema (Claro/Escuro)</button>
+        </div>
+
+        <!-- TELA E: SOBRE -->
+        <div id="tela-sobre" class="tela">
+            <h1>ℹ️ Sobre o Jogo</h1>
+            <p><strong>Space Defender v4.2 Ultimate Edition (Otimizado)</strong></p>
+            <p>Dificuldade insana, naves massivas e batalhas épicas contra chefões no final de cada modo!</p>
+            <p>Jogo desenvolvido por: <strong>ConstantinoSmart</strong>. Original <strong>SMART-CODE Universo Dev</strong></p>
+        </div>
+
+    </div>
+
+    <!-- DIALOG CUSTOMIZADO COMPATÍVEL COM SUBSTITUIÇÃO DE ALERTS -->
+    <dialog id="modalAlerta">
+        <h2 id="modalTitulo">Mensagem do Sistema</h2>
+        <p id="modalMsg">Conteúdo</p>
+        <button onclick="fecharModal()">Ok</button>
+    </dialog>
+
+    <script>
+        // --- GERENCIAMENTO DO DIALOG SUBST. ALERT ---
+        const modal = document.getElementById('modalAlerta');
+        function exibirModal(titulo, mensagem) {
+            document.getElementById('modalTitulo').innerText = titulo;
+            document.getElementById('modalMsg').innerText = mensagem;
+            modal.showModal();
+        }
+        function fecharModal() {
+            modal.close();
+        }
+
+        // --- GERENCIAMENTO DE INTERFACE ---
+        function alternarSidebar() { document.getElementById('sidebarMenu').classList.toggle('aberta'); }
+        function fecharSidebar() { document.getElementById('sidebarMenu').classList.remove('remove'); document.getElementById('sidebarMenu').classList.remove('aberta'); }
+
+        function mudarTela(idTela) {
+            jogoAtivo = false;
+            jogoPausado = false;
+            fecharSidebar();
+            fecharOverlays();
+            document.getElementById('hudBoss').style.display = 'none';
+            document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+            document.getElementById(idTela).classList.add('ativa');
+            if(idTela === 'tela-menu') atualizarBotoesMenu();
+        }
+
+        function alternarTema() { document.body.classList.toggle('tema-claro'); }
+
+        function fecharOverlays() {
+            document.getElementById('overlay-vitoria').classList.remove('ativa');
+            document.getElementById('overlay-derrota').classList.remove('ativa');
+            document.getElementById('overlay-pausa').classList.remove('ativa');
+        }
+        function mostrarOverlayVitoria(msg) {
+            document.getElementById('msg-vitoria').innerText = msg;
+            document.getElementById('overlay-vitoria').classList.add('ativa');
+        }
+        function mostrarOverlayDerrota() {
+            document.getElementById('overlay-derrota').classList.add('ativa');
+        }
+
+        // --- ENGINE DO MOTOR DE JOGO ---
+        let dificuldadeAtual = 'normal';
+        let estadioAtual = 1;
+        let vidas = 5;
+        let pontos = 0;
+        let jogoAtivo = false;
+        let jogoPausado = false; // Estado controlador da pausa
+
+        // CONTROLE DE PROGRESSÃO (Persistência com LocalStorage)
+        let progresso = {
+            facil: 1,
+            normal: 1,
+            dificil: 1,
+            modosLiberados: ['facil']
+        };
+
+        let highscores = { facil: 0, normal: 0, dificil: 0 };
+
+        if (localStorage.getItem('space_defender_progresso')) {
+            progresso = JSON.parse(localStorage.getItem('space_defender_progresso'));
+        }
+        if (localStorage.getItem('space_defender_highscores')) {
+            highscores = JSON.parse(localStorage.getItem('space_defender_highscores'));
+        }
+
+        function salvarDados() {
+            localStorage.setItem('space_defender_progresso', JSON.stringify(progresso));
+            localStorage.setItem('space_defender_highscores', JSON.stringify(highscores));
+            renderizarHighscores();
+        }
+
+        function renderizarHighscores() {
+            document.getElementById('hs-facil').innerText = highscores.facil;
+            document.getElementById('hs-normal').innerText = highscores.normal;
+            document.getElementById('hs-dificil').innerText = highscores.dificil;
+        }
+
+        function atualizarBotoesMenu() {
+            document.getElementById('btn-dif-normal').disabled = !progresso.modosLiberados.includes('normal');
+            document.getElementById('btn-dif-dificil').disabled = !progresso.modosLiberados.includes('dificil');
+        }
+
+        renderizarHighscores();
+        atualizarBotoesMenu();
+
+        const canvas = document.getElementById("telaJogo");
+        const ctx = canvas.getContext("2d");
+
+        const nave = { x: 280, y: 380, largura: 40, altura: 30, velocidade: 7, movendoEsquerda: false, movendoDireita: false };
+        let tiros = [];
+        let tirosInimigos = [];
+        let inimigos = [];
+        let podeAtirar = true;
+
+        let particulas = [];
+        let textosFlutuantes = [];
+
+        let boss = {
+            ativo: false,
+            x: 0, y: 0,
+            largura: 80, altura: 50,
+            vidaMaxima: 10, vidaAtual: 10,
+            velocidadeX: 3,
+            direcao: 1,
+            tempoUltimoTiro: 0,
+            intervaloTiro: 1000
+        };
+
+        function criarExplosao(x, y, cor, quantidade = 8) {
+            for (let i = 0; i < quantidade; i++) {
+                particulas.push({
+                    x: x, y: y,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: (Math.random() - 0.5) * 6,
+                    tamanho: Math.random() * 4 + 1,
+                    vida: 35, cor: cor
+                });
+            }
+        }
+
+        function criarTextoFlutuante(x, y, texto) {
+            textosFlutuantes.push({ x: x, y: y, texto: texto, vida: 40, vy: -0.7 });
+        }
+
+        function selecionarDificuldade(dif) {
+            dificuldadeAtual = dif;
+            document.getElementById('titulo-dificuldade').innerText = `Dificuldade: ${dif.toUpperCase()}`;
+            const container = document.getElementById('container-fases');
+            container.innerHTML = ''; 
+            
+            let maxFasePermitida = progresso[dif] || 1;
+
+            for (let i = 1; i <= 20; i++) {
+                let btn = document.createElement('button');
+                btn.className = 'btn-fase';
+                btn.innerText = `${i}`;
+                
+                if (i > maxFasePermitida) {
+                    btn.disabled = true;
+                } else {
+                    btn.onclick = () => iniciarEstadio(i);
+                }
+                container.appendChild(btn);
+            }
+            mudarTela('tela-fases');
+        }
+
+        function iniciarEstadio(numeroEstadio) {
+            estadioAtual = numeroEstadio;
+            vidas = 5; 
+            pontos = 0;
+            jogoPausado = false;
+            document.getElementById('btnPausa').innerText = "⏸️ Pausar";
+            tiros = []; tirosInimigos = []; inimigos = []; particulas = []; textosFlutuantes = [];
+            nave.x = 280;
+            fecharOverlays();
+
+            document.getElementById('faseTxt').innerText = estadioAtual;
+            document.getElementById('vidasTxt').innerText = vidas;
+            document.getElementById('pontosTxt').innerText = pontos;
+
+            let modDif = 1.0;
+            if (dificuldadeAtual === 'facil') modDif = 0.8;
+            if (dificuldadeAtual === 'dificil') modDif = 1.6;
+
+            let velXBase = (1.5 + (estadioAtual * 0.18)) * modDif;
+            if (velXBase > 6.0) velXBase = 6.0;
+
+            if (estadioAtual === 20) {
+                boss.ativo = true;
+                boss.largura = dificuldadeAtual === 'dificil' ? 110 : (dificuldadeAtual === 'normal' ? 90 : 75);
+                boss.altura = 45;
+                boss.x = canvas.width / 2 - boss.largura / 2;
+                boss.y = 50;
+                
+                let vidaBaseBoss = 15;
+                if (dificuldadeAtual === 'facil') vidaBaseBoss = 15;
+                if (dificuldadeAtual === 'normal') vidaBaseBoss = 30;
+                if (dificuldadeAtual === 'dificil') vidaBaseBoss = 55;
+                
+                boss.vidaMaxima = vidaBaseBoss;
+                boss.vidaAtual = vidaBaseBoss;
+                boss.velocidadeX = (2.5 + modDif);
+                boss.intervaloTiro = Math.max(400, 1000 - (modDif * 250));
+
+                document.getElementById('hudBoss').style.display = 'block';
+                document.getElementById('barraBoss').style.width = '100%';
+            } else {
+                boss.ativo = false;
+                document.getElementById('hudBoss').style.display = 'none';
+
+                let colunasAdicionais = Math.floor(estadioAtual / 3); 
+                let baseColunas = dificuldadeAtual === 'facil' ? 5 : (dificuldadeAtual === 'normal' ? 6 : 7);
+                
+                const colunas = Math.min(baseColunas + colunasAdicionais, 12);
+                const lines = Math.min(2 + Math.floor(estadioAtual / 4), 6);
+
+                let larguraBloco = 26;
+                let alturaBloco = 18;
+                let espaçamentoX = 36;
+                let margemEsquerda = (canvas.width - (colunas * espaçamentoX)) / 2 + 5;
+
+                for (let l = 0; l < lines; l++) {
+                    for (let c = 0; c < colunas; c++) {
+                        inimigos.push({ 
+                            x: c * espaçamentoX + margemEsquerda, 
+                            y: l * 26 + 45, 
+                            largura: larguraBloco, 
+                            altura: alturaBloco, 
+                            velocidadeX: velXBase, 
+                            velocidadeY: 10 + (estadioAtual * 0.4)
+                        });
+                    }
+                }
+            }
+
+            mudarTela('tela-jogo');
+            jogoAtivo = true; 
+        }
+
+        // LOGICA DE INTERRUPÇÃO E CONTINUAÇÃO
+        function alternarPausa() {
+            if (!jogoAtivo && !jogoPausado) return; // Só pausa se estiver em gameplay ativo
+
+            if (!jogoPausado) {
+                jogoPausado = true;
+                jogoAtivo = false;
+                document.getElementById('btnPausa').innerText = "▶️ Continuar";
+                document.getElementById('overlay-pausa').classList.add('ativa');
+            } else {
+                jogoPausado = false;
+                jogoAtivo = true;
+                document.getElementById('btnPausa').innerText = "⏸️ Pausar";
+                document.getElementById('overlay-pausa').classList.remove('ativa');
+            }
+        }
+
+        function recomeçarEstadio() { iniciarEstadio(estadioAtual); }
+        function sairDoJogo() { mudarTela('tela-menu'); }
+        
+        function avançarNivel() {
+            if (estadioAtual === progresso[dificuldadeAtual] && estadioAtual < 20) {
+                progresso[dificuldadeAtual] = estadioAtual + 1;
+                salvarDados();
+            }
+
+            if (estadioAtual < 20) {
+                iniciarEstadio(estadioAtual + 1);
+            } else {
+                let mensagemModo = "";
+                if (dificuldadeAtual === 'facil' && !progresso.modosLiberados.includes('normal')) {
+                    progresso.modosLiberados.push('normal');
+                    mensagemModo = "\n\n🔓 MODO NORMAL DESBLOQUEADO!";
+                } else if (dificuldadeAtual === 'normal' && !progresso.modosLiberados.includes('dificil')) {
+                    progresso.modosLiberados.push('dificil');
+                    mensagemModo = "\n\n🔓 MODO DIFÍCIL DESBLOQUEADO!";
+                }
+
+                salvarDados();
+                sairDoJogo();
+                exibirModal("VITÓRIA ABSOLUTA", `🏆 INCRÍVEL! Você aniquilou o Chefão e salvou o universo no modo ${dificuldadeAtual.toUpperCase()}!${mensagemModo}`);
+            }
+        }
+
+        // --- CONTROLES ATUALIZADOS COM SUPORTE A PAUSA ---
+        window.addEventListener("keydown", (e) => {
+            // Teclas de atalho para pausar: P ou Escape
+            if ((e.key === "p" || e.key === "P" || e.key === "Escape") && (jogoAtivo || jogoPausado)) {
+                alternarPausa();
+                return;
+            }
+
+            if (!jogoAtivo) return; // Trava comandos se estiver em telas ou pausado
+
+            if (e.key === "ArrowLeft") nave.movendoEsquerda = true;
+            if (e.key === "ArrowRight") nave.movendoDireita = true;
+            if (e.key === " " && podeAtirar) {
+                tiros.push({ x: nave.x + nave.largura/2 - 2, y: nave.y, largura: 4, altura: 14, velocidade: 9.5 });
+                podeAtirar = false;
+                setTimeout(() => podeAtirar = true, 160); 
+            }
+        });
+        window.addEventListener("keyup", (e) => {
+            if (e.key === "ArrowLeft") nave.movendoEsquerda = false;
+            if (e.key === "ArrowRight") nave.movendoDireita = false;
+        });
+
+        // --- ENGINE DE ATUALIZAÇÃO ---
+        function atualizar() {
+            if (!jogoAtivo) return; // Se pausado ou em overlay, congela a física e posições
+
+            // Movimento Jogador
+            if (nave.movendoEsquerda && nave.x > 0) nave.x -= nave.velocidade;
+            if (nave.movendoDireita && nave.x < canvas.width - nave.largura) nave.x += nave.velocidade;
+            
+            // Movimento Tiros Aliados
+            for (let i = tiros.length - 1; i >= 0; i--) {
+                tiros[i].y -= tiros[i].velocidade;
+                if (tiros[i].y < 0) tiros.splice(i, 1);
+            }
+
+            // Movimento Tiros do Chefão
+            for (let i = tirosInimigos.length - 1; i >= 0; i--) {
+                let ti = tirosInimigos[i];
+                ti.y += ti.velocidade; 
+                if (ti.y > canvas.height) {
+                    tirosInimigos.splice(i, 1);
+                } else {
+                    if (ti.x < nave.x + nave.largura && ti.x + ti.largura > nave.x && ti.y < nave.y + nave.altura && ti.y + ti.altura > nave.y) {
+                        tirosInimigos.splice(i, 1);
+                        processarDano();
+                    }
+                }
+            }
+
+            // COMPORTAMENTO DO CHEFÃO (BOSS)
+            if (boss.active || boss.ativo) {
+                boss.x += boss.velocidadeX * boss.direcao;
+                if (boss.x + boss.largura >= canvas.width || boss.x <= 0) {
+                    boss.direcao *= -1;
+                }
+
+                let agora = Date.now();
+                if (agora - boss.tempoUltimoTiro > boss.intervaloTiro) {
+                    tirosInimigos.push({
+                        x: boss.x + boss.largura / 2 - 3,
+                        y: boss.y + boss.altura,
+                        largura: 6,
+                        altura: 15,
+                        velocidade: 5 + (dificuldadeAtual === 'dificil' ? 2 : 0)
+                    });
+                    boss.tempoUltimoTiro = agora;
+                }
+
+                // Colisões no Boss
+                for (let tIdx = tiros.length - 1; tIdx >= 0; tIdx--) {
+                    let tiro = tiros[tIdx];
+                    if (tiro.x < boss.x + boss.largura && tiro.x + tiro.largura > boss.x && tiro.y < boss.y + boss.altura && tiro.y + tiro.altura > boss.y) {
+                        tiros.splice(tIdx, 1);
+                        boss.vidaAtual--;
+                        pontos += 50;
+                        document.getElementById('pontosTxt').innerText = pontos;
+                        
+                        if (pontos > highscores[dificuldadeAtual]) {
+                            highscores[dificuldadeAtual] = pontos;
+                            salvarDados();
+                        }
+
+                        let pctVida = (boss.vidaAtual / boss.vidaMaxima) * 100;
+                        document.getElementById('barraBoss').style.width = `${pctVida}%`;
+
+                        criarExplosao(tiro.x, tiro.y, "#ff9f43", 4);
+                        criarTextoFlutuante(tiro.x, tiro.y, "-1 HP");
+
+                        if (boss.vidaAtual <= 0) {
+                            jogoAtivo = false;
+                            boss.ativo = false;
+                            document.getElementById('hudBoss').style.display = 'none';
+                            criarExplosao(boss.x + boss.largura/2, boss.y + boss.altura/2, "#ff4757", 40);
+                            setTimeout(() => {
+                                mostrarOverlayVitoria(`🏆 CHEFÃO ELIMINADO! Modo ${dificuldadeAtual.toUpperCase()} Concluído!`);
+                            }, 600);
+                        }
+                    }
+                }
+
+            } else {
+                // COMPORTAMENTO DAS NAVES COMUNS
+                let inverter = false;
+                inimigos.forEach(inimigo => {
+                    inimigo.x += inimigo.velocidadeX;
+                    if (inimigo.x + inimigo.largura >= canvas.width || inimigo.x <= 0) inverter = true;
+                    if (inimigo.x < nave.x + nave.largura && inimigo.x + inimigo.largura > nave.x && inimigo.y < nave.y + nave.altura && inimigo.y + inimigo.altura > nave.y) processarDano();
+                });
+
+                if (inverter) {
+                    inimigos.forEach(inimigo => { 
+                        inimigo.velocidadeX *= -1; 
+                        inimigo.y += inimigo.velocidadeY; 
+                        if (inimigo.y + inimigo.altura >= nave.y) processarDano(); 
+                    });
+                }
+
+                // Colisão tiro jogador -> Inimigos normais
+                for (let tIdx = tiros.length - 1; tIdx >= 0; tIdx--) {
+                    let tiro = tiros[tIdx];
+                    for (let iIdx = inimigos.length - 1; iIdx >= 0; iIdx--) {
+                        let inimigo = inimigos[iIdx];
+                        if (tiro.x < inimigo.x + inimigo.largura && tiro.x + tiro.largura > inimigo.x && tiro.y < inimigo.y + inimigo.altura && tiro.y + tiro.altura > inimigo.y) {
+                            
+                            criarExplosao(inimigo.x + inimigo.largura/2, inimigo.y + inimigo.altura/2, getComputedStyle(document.body).getPropertyValue('--cor-inimigo').trim());
+                            criarTextoFlutuante(inimigo.x, inimigo.y, "+100");
+
+                            inimigos.splice(iIdx, 1);
+                            tiros.splice(tIdx, 1);
+                            pontos += 100;
+                            document.getElementById('pontosTxt').innerText = pontos;
+
+                            if (pontos > highscores[dificuldadeAtual]) {
+                                highscores[dificuldadeAtual] = pontos;
+                                salvarDados();
+                            }
+
+                            if (inimigos.length === 0) {
+                                juegoAtivo = false;
+                                jogoAtivo = false;
+                                setTimeout(() => {
+                                    mostrarOverlayVitoria(`Estádio ${estadioAtual} Concluído com sucesso!`);
+                                }, 400);
+                            }
+                            break; 
+                        }
+                    }
+                }
+            }
+
+            // Limpeza de Partículas
+            for (let i = particulas.length - 1; i >= 0; i--) {
+                let p = particulas[i];
+                p.x += p.vx; p.y += p.vy; p.vida--; p.vy += 0.04;
+                if (p.vida <= 0) particulas.splice(i, 1);
+            }
+            
+            // Limpeza de Textos Flutuantes
+            for (let i = textosFlutuantes.length - 1; i >= 0; i--) {
+                let t = textosFlutuantes[i];
+                t.y += t.vy; t.vida--;
+                if (t.vida <= 0) textosFlutuantes.splice(i, 1);
+            }
+        }
+
+        // --- RENDERIZAÇÃO ---
+        function desenhar() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const corNeon = getComputedStyle(document.body).getPropertyValue('--cor-neon').trim();
+            const corInimigo = getComputedStyle(document.body).getPropertyValue('--cor-inimigo').trim();
+            const corBoss = getComputedStyle(document.body).getPropertyValue('--cor-boss').trim();
+
+            // Partículas
+            particulas.forEach(p => {
+                ctx.fillStyle = p.cor;
+                ctx.globalAlpha = p.vida / 35;
+                ctx.fillRect(p.x, p.y, p.tamanho, p.tamanho);
+                ctx.globalAlpha = 1;
+            });
+
+            // Textos Flutuantes
+            textosFlutuantes.forEach(t => {
+                ctx.fillStyle = document.body.classList.contains('tema-claro') ? "#2f3542" : "white";
+                ctx.font = "bold 12px sans-serif";
+                ctx.globalAlpha = t.vida / 40;
+                ctx.fillText(t.texto, t.x, t.y);
+                ctx.globalAlpha = 1;
+            });
+
+            // Renderiza elementos se o jogo estiver rodando OU pausado (para manter o visual congelado atrás)
+            if (jogoAtivo || jogoPausado) {
+                ctx.fillStyle = corNeon;
+                ctx.beginPath();
+                ctx.moveTo(nave.x + nave.largura / 2, nave.y);
+                ctx.lineTo(nave.x, nave.y + nave.altura);
+                ctx.lineTo(nave.x + nave.largura, nave.y + nave.altura);
+                ctx.closePath();
+                ctx.fill();
+                
+                if (jogoAtivo && Math.random() > 0.4) {
+                    ctx.fillStyle = "#ff9f43";
+                    ctx.fillRect(nave.x + nave.largura/2 - 3, nave.y + nave.altura + 2, 6, Math.random()*12);
+                }
+
+                ctx.fillStyle = "#ffff55";
+                tiros.forEach(t => ctx.fillRect(t.x, t.y, t.largura, t.altura));
+
+                if (boss.ativo) {
+                    ctx.fillStyle = "#ff4757";
+                    tirosInimigos.forEach(ti => ctx.fillRect(ti.x, ti.y, ti.largura, ti.altura));
+
+                    ctx.fillStyle = corBoss;
+                    ctx.fillRect(boss.x, boss.y, boss.largura, boss.altura - 15);
+                    ctx.fillRect(boss.x - 10, boss.y, 10, boss.altura);
+                    ctx.fillRect(boss.x + boss.largura, boss.y, 10, boss.altura);
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fillRect(boss.x + boss.largura/2 - 10, boss.y + 5, 20, 15);
+                } else {
+                    ctx.fillStyle = corInimigo;
+                    inimigos.forEach(i => ctx.fillRect(i.x, i.y, i.largura, i.altura));
+                }
+            } else {
+                if (document.getElementById('tela-jogo').classList.contains('ativa')) {
+                    ctx.fillStyle = "rgba(150,150,150,0.4)";
+                    ctx.textAlign = "center";
+                    ctx.font = "bold 14px sans-serif";
+                    ctx.fillText("PREPARANDO COMPONENTES DE COMBATE...", canvas.width / 2, canvas.height / 2);
+                }
+            }
+        }
+
+        function processarDano() {
+            vidas--;
+            document.getElementById('vidasTxt').innerText = vidas;
+            criarExplosao(nave.x + nave.largura/2, nave.y + nave.altura/2, "#ffffff", 15);
+
+            if (vidas <= 0) {
+                jogoAtivo = false;
+                document.getElementById('hudBoss').style.display = 'none';
+                setTimeout(mostrarOverlayDerrota, 500);
+            } else {
+                tiros = [];
+                tirosInimigos = [];
+                if (!boss.ativo) {
+                    inimigos.forEach(i => i.y = Math.max(45, i.y - 50));
+                }
+            }
+        }
+
+        function gameLoop() {
+            atualizar();
+            desenhar();
+            requestAnimationFrame(gameLoop);
+        }
+
+        gameLoop();
+    </script>
+</body>
+</html>

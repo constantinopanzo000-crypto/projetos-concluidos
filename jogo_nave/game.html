@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>⚡ Space Defender — Edição Vanguard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+    /* ============================================================
+       VARIÁVEIS / TEMA
+       ============================================================ */
+    :root {
+        --cor-neon: #4af6c7;
+        --cor-neon-fraca: rgba(74, 246, 199, 0.25);
+        --cor-inimigo: #ff4d6d;
+        --cor-inimigo2: #ff8e3c;
+        --cor-inimigo3: #b26bff;
+        --cor-boss: #ff9f43;
+        --cor-power: #ffe14d;
+        --cor-bg: #05050f;
+        --cor-bg2: #0b0b22;
+        --cor-sidebar: #0d0d24;
+        --cor-texto: #eef1ff;
+        --cor-texto-fraco: #8b8fbf;
+        --fonte-display: 'Orbitron', 'Segoe UI', sans-serif;
+        --fonte-corpo: 'Rajdhani', 'Segoe UI', sans-serif;
+        --transicao: all .25s cubic-bezier(.4,0,.2,1);
+    }
+
+    body.tema-claro {
+        --cor-neon: #2b4bff;
+        --cor-neon-fraca: rgba(43, 75, 255, 0.15);
+        --cor-inimigo: #e63950;
+        --cor-inimigo2: #e0762a;
+        --cor-inimigo3: #8b3fe0;
+        --cor-boss: #e0762a;
+        --cor-power: #d9a400;
+        --cor-bg: #eef0fb;
+        --cor-bg2: #dde1f7;
+        --cor-sidebar: #ffffff;
+        --cor-texto: #171a3d;
+        --cor-texto-fraco: #5b5f8f;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+    }
+
+    body {
+        background: radial-gradient(ellipse at 30% 20%, var(--cor-bg2), var(--cor-bg) 70%);
+        color: var(--cor-texto);
+        font-family: var(--fonte-corpo);
+        display: flex;
+        min-height: 100vh;
+        transition: background .4s ease, color .4s ease;
+    }
+
+    ::selection { background: var(--cor-neon); color: #000; }
+
+    /* ============================================================
+       BARRA LATERAL
+       ============================================================ */
+    .sidebar {
+        width: 270px;
+        background: var(--cor-sidebar);
+        border-right: 1px solid var(--cor-neon-fraca);
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 8px 0 30px rgba(0,0,0,.45);
+        z-index: 30;
+        position: fixed;
+        top: 0; left: -300px;
+        height: 100vh;
+        transition: var(--transicao);
+    }
+    .sidebar.aberta { left: 0; }
+
+    .sidebar h2 {
+        font-family: var(--fonte-display);
+        color: var(--cor-neon);
+        text-align: center;
+        letter-spacing: 1px;
+        font-size: 16px;
+        margin-bottom: 20px;
+        text-shadow: 0 0 12px var(--cor-neon-fraca);
+    }
+
+    .secao-highscore {
+        background: linear-gradient(160deg, rgba(74,246,199,.06), rgba(74,246,199,0));
+        border: 1px solid var(--cor-neon-fraca);
+        padding: 12px 14px;
+        border-radius: 10px;
+        margin-bottom: 22px;
+        font-size: 14px;
+    }
+    .secao-highscore h3 {
+        margin: 0 0 10px 0;
+        font-size: 12px;
+        letter-spacing: 1.5px;
+        color: var(--cor-neon);
+        text-align: center;
+        font-family: var(--fonte-display);
+        text-transform: uppercase;
+    }
+    .secao-highscore p {
+        margin: 6px 0;
+        display: flex;
+        justify-content: space-between;
+        color: var(--cor-texto-fraco);
+    }
+    .secao-highscore strong { color: var(--cor-texto); font-variant-numeric: tabular-nums; }
+
+    .btn-sidebar {
+        background: transparent;
+        border: 1px solid var(--cor-neon-fraca);
+        color: inherit;
+        padding: 13px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        border-radius: 8px;
+        font-weight: 600;
+        font-family: var(--fonte-corpo);
+        font-size: 15px;
+        transition: var(--transicao);
+        text-align: left;
+    }
+    .btn-sidebar:hover {
+        background-color: var(--cor-neon);
+        color: #000;
+        border-color: var(--cor-neon);
+        transform: translateX(3px);
+    }
+
+    .rodape-sidebar {
+        margin-top: auto;
+        font-size: 11px;
+        color: var(--cor-texto-fraco);
+        text-align: center;
+        opacity: .6;
+    }
+
+    .fundo-sidebar {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.5);
+        z-index: 20;
+    }
+    .fundo-sidebar.ativa { display: block; }
+
+    /* ============================================================
+       BOTÃO HAMBÚRGUER
+       ============================================================ */
+    .btn-gatilho-menu {
+        position: fixed;
+        top: 16px; left: 16px;
+        background: var(--cor-sidebar);
+        border: 1px solid var(--cor-neon-fraca);
+        color: var(--cor-neon);
+        font-size: 20px;
+        width: 44px; height: 44px;
+        cursor: pointer;
+        border-radius: 8px;
+        z-index: 31;
+        display: flex; align-items: center; justify-content: center;
+        transition: var(--transicao);
+    }
+    .btn-gatilho-menu:hover { box-shadow: 0 0 14px var(--cor-neon-fraca); }
+
+    /* ============================================================
+       CONTEÚDO PRINCIPAL
+       ============================================================ */
+    .conteudo-principal {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        width: 100%;
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    .tela { display: none; text-align: center; width: 100%; max-width: 640px; animation: entrarTela .45s cubic-bezier(.2,.8,.2,1); }
+    @keyframes entrarTela {
+        from { opacity: 0; transform: translateY(16px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .tela.ativa { display: block; }
+
+    .logo-jogo {
+        font-family: var(--fonte-display);
+        font-weight: 900;
+        font-size: 42px;
+        letter-spacing: 3px;
+        color: var(--cor-neon);
+        text-shadow: 0 0 25px var(--cor-neon-fraca), 0 0 60px var(--cor-neon-fraca);
+        margin-bottom: 6px;
+        animation: pulsarLogo 3s ease-in-out infinite;
+    }
+    @keyframes pulsarLogo {
+        0%, 100% { text-shadow: 0 0 20px var(--cor-neon-fraca), 0 0 50px var(--cor-neon-fraca); }
+        50% { text-shadow: 0 0 30px var(--cor-neon), 0 0 80px var(--cor-neon-fraca); }
+    }
+    .subtitulo-jogo {
+        color: var(--cor-texto-fraco);
+        font-size: 14px;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        margin-bottom: 30px;
+    }
+
+    .rotulo-secao {
+        font-family: var(--fonte-display);
+        font-size: 13px;
+        letter-spacing: 2px;
+        color: var(--cor-texto-fraco);
+        text-transform: uppercase;
+        margin: 22px 0 14px;
+    }
+
+    .grade-dificuldade { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    .cartao-dificuldade {
+        background: linear-gradient(160deg, rgba(255,255,255,.03), rgba(255,255,255,0));
+        border: 1px solid var(--cor-neon-fraca);
+        border-radius: 12px;
+        padding: 20px 22px;
+        cursor: pointer;
+        width: 150px;
+        transition: var(--transicao);
+        position: relative;
+        overflow: hidden;
+    }
+    .cartao-dificuldade:hover:not(:disabled) {
+        border-color: var(--cor-neon);
+        transform: translateY(-4px);
+        box-shadow: 0 10px 30px rgba(0,0,0,.35), 0 0 18px var(--cor-neon-fraca);
+    }
+    .cartao-dificuldade:disabled { opacity: .35; cursor: not-allowed; }
+    .cartao-dificuldade .icone-dif { font-size: 26px; margin-bottom: 8px; }
+    .cartao-dificuldade .nome-dif { font-family: var(--fonte-display); font-weight: 700; font-size: 14px; letter-spacing: 1px; color: var(--cor-texto); }
+    .cartao-dificuldade .desc-dif { font-size: 12px; color: var(--cor-texto-fraco); margin-top: 4px; }
+    .cartao-dificuldade .cadeado { position: absolute; top: 8px; right: 10px; font-size: 13px; opacity: .6; }
+
+    /* --- GRID DE FASES --- */
+    .grid-fases {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 9px;
+        margin-top: 18px;
+        max-height: 300px;
+        overflow-y: auto;
+        padding: 6px;
+    }
+    .btn-fase {
+        background: rgba(255,255,255,.02);
+        border: 1px solid var(--cor-neon-fraca);
+        color: var(--cor-texto);
+        aspect-ratio: 1;
+        cursor: pointer;
+        border-radius: 8px;
+        font-weight: 700;
+        font-family: var(--fonte-display);
+        font-size: 14px;
+        transition: var(--transicao);
+        position: relative;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .btn-fase.chefe { border-color: var(--cor-boss); color: var(--cor-boss); }
+    .btn-fase:hover:not(:disabled) {
+        background: var(--cor-neon);
+        color: #000;
+        transform: scale(1.08);
+        box-shadow: 0 0 16px var(--cor-neon-fraca);
+    }
+    .btn-fase.chefe:hover:not(:disabled) { background: var(--cor-boss); box-shadow: 0 0 16px rgba(255,159,67,.5); }
+    .btn-fase:disabled {
+        background: transparent;
+        border-color: rgba(255,255,255,.06);
+        color: rgba(255,255,255,.15);
+        cursor: not-allowed;
+    }
+    .btn-fase .estrela-fase { position: absolute; top: -6px; right: -4px; font-size: 10px; }
+
+    .btn-grande {
+        padding: 13px 28px;
+        font-size: 15px;
+        margin: 8px;
+        cursor: pointer;
+        border-radius: 9px;
+        border: 1px solid var(--cor-neon-fraca);
+        background: transparent;
+        color: var(--cor-texto);
+        font-weight: 700;
+        font-family: var(--fonte-corpo);
+        letter-spacing: .5px;
+        transition: var(--transicao);
+    }
+    .btn-grande:hover:not(:disabled) {
+        background: var(--cor-neon);
+        color: #000;
+        border-color: var(--cor-neon);
+        box-shadow: 0 0 20px var(--cor-neon-fraca);
+        transform: translateY(-2px);
+    }
+    .btn-grande.principal {
+        background: var(--cor-neon);
+        color: #000;
+        border-color: var(--cor-neon);
+    }
+    .btn-grande:disabled { border-color: rgba(255,255,255,.08); color: rgba(255,255,255,.2); cursor: not-allowed; }
+
+    /* ============================================================
+       ÁREA DE JOGO
+       ============================================================ */
+    .container-jogo {
+        position: relative;
+        width: 100%;
+        max-width: 620px;
+        margin: 0 auto;
+    }
+
+    canvas {
+        background: #010108;
+        border-radius: 14px;
+        border: 1px solid var(--cor-neon-fraca);
+        box-shadow: 0 20px 60px rgba(0,0,0,.6), inset 0 0 60px rgba(0,0,0,.5);
+        display: block;
+        width: 100%;
+        height: auto;
+        touch-action: none;
+    }
+
+    .interface-over-canvas {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        padding: 14px 16px;
+    }
+
+    .placar-superior {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--fonte-display);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--cor-texto);
+        letter-spacing: .5px;
+    }
+    .placar-superior .item-placar { display: flex; flex-direction: column; align-items: center; min-width: 60px; }
+    .placar-superior .item-placar span.rotulo { font-size: 9px; color: var(--cor-texto-fraco); letter-spacing: 1.5px; margin-bottom: 2px; }
+    .placar-superior .item-placar span.valor { font-size: 16px; text-shadow: 0 0 10px var(--cor-neon-fraca); }
+    #comboTxt { color: var(--cor-power); transition: transform .1s ease; }
+    #comboTxt.pulso { transform: scale(1.3); }
+
+    .container-vidas { display: flex; gap: 4px; justify-content: center; }
+    .icone-vida { width: 12px; height: 12px; filter: drop-shadow(0 0 4px var(--cor-neon-fraca)); }
+
+    /* BARRA DE VIDA DO CHEFÃO */
+    .container-hud-boss {
+        width: 78%;
+        margin: 8px auto 0;
+        background: rgba(0,0,0,.55);
+        border: 1px solid rgba(255,71,87,.5);
+        padding: 3px;
+        border-radius: 6px;
+        display: none;
+        backdrop-filter: blur(2px);
+    }
+    .barra-boss {
+        height: 9px;
+        background: linear-gradient(90deg, #ff4757, #ff9f43);
+        width: 100%;
+        border-radius: 4px;
+        transition: width .15s ease;
+        box-shadow: 0 0 10px rgba(255,71,87,.6);
+    }
+    .alerta-boss { font-size: 10px; text-align: center; color: #ff6b81; font-weight: 700; margin-bottom: 2px; letter-spacing: 1px; animation: piscar 1s infinite; font-family: var(--fonte-display); }
+
+    /* BARRA DE PODERES ATIVOS */
+    .container-poderes {
+        position: absolute;
+        top: 60px;
+        left: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        pointer-events: none;
+    }
+    .selo-poder {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(0,0,0,.5);
+        border: 1px solid var(--cor-neon-fraca);
+        border-radius: 20px;
+        padding: 3px 10px 3px 3px;
+        font-size: 10px;
+        font-weight: 700;
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: var(--transicao);
+    }
+    .selo-poder.visivel { opacity: 1; transform: translateX(0); }
+    .selo-poder .bolha { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+
+    .botoes-inferiores {
+        margin-top: auto;
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        pointer-events: auto;
+    }
+    .btn-ingame {
+        background: rgba(0,0,0,.55);
+        border: 1px solid rgba(255,255,255,.25);
+        color: white;
+        padding: 8px 14px;
+        cursor: pointer;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        font-family: var(--fonte-corpo);
+        transition: var(--transicao);
+        backdrop-filter: blur(3px);
+    }
+    .btn-ingame:hover { border-color: white; background: rgba(255,255,255,.15); }
+
+    /* --- CONTROLES TOUCH --- */
+    .controles-touch {
+        display: none;
+        position: absolute;
+        bottom: 14px;
+        left: 0; right: 0;
+        justify-content: space-between;
+        padding: 0 14px;
+        pointer-events: none;
+    }
+    .controles-touch.ativa { display: flex; }
+    .grupo-mover { display: flex; gap: 10px; pointer-events: auto; }
+    .botao-touch {
+        width: 58px; height: 58px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.06);
+        border: 1px solid var(--cor-neon-fraca);
+        color: var(--cor-neon);
+        font-size: 22px;
+        display: flex; align-items: center; justify-content: center;
+        -webkit-user-select: none; user-select: none;
+        backdrop-filter: blur(3px);
+    }
+    .botao-touch:active { background: var(--cor-neon-fraca); }
+    .botao-touch.atirar {
+        width: 72px; height: 72px;
+        pointer-events: auto;
+        background: rgba(74,246,199,.1);
+        border: 1px solid var(--cor-neon);
+        color: var(--cor-neon);
+        font-size: 26px;
+    }
+    .botao-touch.atirar:active { background: var(--cor-neon-fraca); transform: scale(.95); }
+
+    /* --- SOBREPOSIÇÕES --- */
+    .sobreposicao-canvas {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: radial-gradient(ellipse at center, rgba(10,10,30,.96), rgba(0,0,0,.98));
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 5;
+        pointer-events: auto;
+        border-radius: 14px;
+        text-align: center;
+        padding: 20px;
+    }
+    .sobreposicao-canvas.ativa { display: flex; animation: entrarOverlay .35s cubic-bezier(.2,.8,.2,1); }
+    @keyframes entrarOverlay { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+
+    .sobreposicao-canvas h1 {
+        font-family: var(--fonte-display);
+        font-size: clamp(24px, 6vw, 34px);
+        margin-bottom: 6px;
+        letter-spacing: 1px;
+    }
+    .sobreposicao-canvas p.subtexto { color: var(--cor-texto-fraco); font-size: 14px; margin: 4px 0 16px; }
+
+    .texto-vitoria { color: #4af6c7; text-shadow: 0 0 20px #4af6c7; }
+    .texto-derrota { color: #ff4757; text-shadow: 0 0 20px #ff4757; }
+    .texto-pausa { color: #ffe14d; text-shadow: 0 0 20px #ffe14d; animation: piscar 1.5s infinite; }
+
+    @keyframes piscar { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+    .estatisticas-fim {
+        display: flex;
+        gap: 22px;
+        margin: 6px 0 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .estatisticas-fim .stat { display: flex; flex-direction: column; align-items: center; min-width: 70px; }
+    .estatisticas-fim .stat .num { font-family: var(--fonte-display); font-size: 20px; font-weight: 700; }
+    .estatisticas-fim .stat .lbl { font-size: 10px; color: var(--cor-texto-fraco); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+    /* --- DIALOG MODAL --- */
+    dialog {
+        background: var(--cor-sidebar);
+        color: var(--cor-texto);
+        border: 1px solid var(--cor-neon-fraca);
+        border-radius: 12px;
+        padding: 24px 28px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0,0,0,.6);
+        max-width: 400px;
+        font-family: var(--fonte-corpo);
+    }
+    dialog::backdrop { background: rgba(0,0,0,.75); backdrop-filter: blur(2px); }
+    dialog h2 { margin-top: 0; color: var(--cor-neon); font-family: var(--fonte-display); font-size: 18px; }
+    dialog button {
+        background: transparent;
+        border: 1px solid var(--cor-neon);
+        color: inherit;
+        padding: 10px 24px;
+        cursor: pointer;
+        border-radius: 8px;
+        font-weight: 700;
+        margin-top: 12px;
+        transition: var(--transicao);
+        font-family: var(--fonte-corpo);
+    }
+    dialog button:hover { background: var(--cor-neon); color: #000; }
+
+    /* --- TELA CONFIG / SOBRE --- */
+    .opcoes-config { display: flex; flex-direction: column; gap: 12px; align-items: center; margin-top: 16px; }
+    .linha-opcao {
+        display: flex; align-items: center; justify-content: space-between;
+        width: 100%; max-width: 320px;
+        background: rgba(255,255,255,.03);
+        border: 1px solid var(--cor-neon-fraca);
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 14px;
+    }
+    .interruptor { position: relative; width: 44px; height: 24px; }
+    .interruptor input { opacity: 0; width: 0; height: 0; }
+    .trilho-interruptor {
+        position: absolute; cursor: pointer; inset: 0;
+        background: rgba(255,255,255,.15);
+        border-radius: 24px;
+        transition: var(--transicao);
+    }
+    .trilho-interruptor:before {
+        content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+        background: white; border-radius: 50%; transition: var(--transicao);
+    }
+    input:checked + .trilho-interruptor { background: var(--cor-neon); }
+    input:checked + .trilho-interruptor:before { transform: translateX(20px); }
+
+    .cartao-sobre {
+        background: rgba(255,255,255,.03);
+        border: 1px solid var(--cor-neon-fraca);
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 16px;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--cor-texto-fraco);
+        text-align: left;
+    }
+    .cartao-sobre strong { color: var(--cor-texto); }
+    .lista-controles { list-style: none; padding: 0; margin: 10px 0 0; }
+    .lista-controles li { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed var(--cor-neon-fraca); }
+    .tecla { background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 4px; font-family: monospace; font-size: 12px; color: var(--cor-texto); }
+
+    @media (max-width: 680px) {
+        .sidebar { width: 82%; left: -100%; }
+        .btn-gatilho-menu { top: 10px; left: 10px; }
+        .conteudo-principal { padding: 10px; padding-top: 60px; }
+        .grid-fases { grid-template-columns: repeat(5, 1fr); }
+    }
+</style>
+</head>
+<body>
+
+<button class="btn-gatilho-menu" onclick="alternarSidebar()">☰</button>
+<div class="fundo-sidebar" id="fundoSidebar" onclick="fecharSidebar()"></div>
+
+<!-- BARRA LATERAL -->
+<div class="sidebar" id="sidebarMenu">
+    <h2>🛠️ PAINEL DE COMANDO</h2>
+
+    <div class="secao-highscore">
+        <h3>🏆 Recordes</h3>
+        <p><span>Fácil</span> <strong id="hs-facil">0</strong></p>
+        <p><span>Normal</span> <strong id="hs-normal">0</strong></p>
+        <p><span>Difícil</span> <strong id="hs-dificil">0</strong></p>
+    </div>
+
+    <button class="btn-sidebar" onclick="mudarTela('tela-menu')">🚀 Início / Menu</button>
+    <button class="btn-sidebar" onclick="mudarTela('tela-config')">⚙️ Configurações</button>
+    <button class="btn-sidebar" onclick="mudarTela('tela-sobre')">ℹ️ Sobre o Jogo</button>
+
+    <div class="rodape-sidebar">Space Defender · Edição Vanguard</div>
+</div>
+
+<!-- CONTEÚDO PRINCIPAL -->
+<div class="conteudo-principal">
+
+    <!-- TELA A: MENU INICIAL -->
+    <div id="tela-menu" class="tela ativa">
+        <div class="logo-jogo">SPACE DEFENDER</div>
+        <div class="subtitulo-jogo">Edição Vanguard</div>
+
+        <p class="rotulo-secao">Escolha a dificuldade</p>
+        <div class="grade-dificuldade">
+            <button class="cartao-dificuldade" id="btn-dif-facil" onclick="selecionarDificuldade('facil')">
+                <div class="icone-dif">🟢</div>
+                <div class="nome-dif">FÁCIL</div>
+                <div class="desc-dif">Para iniciantes</div>
+            </button>
+            <button class="cartao-dificuldade" id="btn-dif-normal" onclick="selecionarDificuldade('normal')">
+                <div class="icone-dif">🟡</div>
+                <div class="nome-dif">NORMAL</div>
+                <div class="desc-dif">Equilibrado</div>
+                <div class="cadeado" id="cadeado-normal">🔒</div>
+            </button>
+            <button class="cartao-dificuldade" id="btn-dif-dificil" onclick="selecionarDificuldade('dificil')">
+                <div class="icone-dif">🔴</div>
+                <div class="nome-dif">DIFÍCIL</div>
+                <div class="desc-dif">Só para veteranos</div>
+                <div class="cadeado" id="cadeado-dificil">🔒</div>
+            </button>
+        </div>
+    </div>
+
+    <!-- TELA B: SELEÇÃO DE ESTÁGIOS -->
+    <div id="tela-fases" class="tela">
+        <h1 id="titulo-dificuldade" class="logo-jogo" style="font-size:26px;">Fases</h1>
+        <p style="color:var(--cor-texto-fraco); font-size:13px;">Selecione um estágio (Estágio 20 tem CHEFÃO 👾)</p>
+        <div class="grid-fases" id="container-fases"></div>
+        <br>
+        <button class="btn-grande" onclick="mudarTela('tela-menu')">← Voltar</button>
+    </div>
+
+    <!-- TELA C: GAMEPLAY -->
+    <div id="tela-jogo" class="tela">
+        <div class="container-jogo">
+
+            <canvas id="telaJogo" width="600" height="450"></canvas>
+
+            <div class="interface-over-canvas">
+                <div class="placar-superior">
+                    <div class="item-placar"><span class="rotulo">ESTÁGIO</span><span class="valor" id="faseTxt">1</span></div>
+                    <div class="item-placar"><span class="rotulo">PONTOS</span><span class="valor" id="pontosTxt">0</span></div>
+                    <div class="item-placar"><span class="rotulo">COMBO</span><span class="valor" id="comboTxt">x1</span></div>
+                    <div class="item-placar"><span class="rotulo">VIDAS</span><span class="valor" id="vidasTxt">5</span></div>
+                </div>
+
+                <div class="container-hud-boss" id="hudBoss">
+                    <div class="alerta-boss">⚠ ALERTA DE CHEFÃO ⚠</div>
+                    <div class="barra-boss" id="barraBoss"></div>
+                </div>
+
+                <div class="container-poderes" id="containerPoderes"></div>
+
+                <div class="botoes-inferiores">
+                    <button class="btn-ingame" id="btnPausa" onclick="alternarPausa()">⏸️ Pausar</button>
+                    <button class="btn-ingame" onclick="recomeçarEstadio()">🔄 Recomeçar</button>
+                    <button class="btn-ingame" onclick="sairDoJogo()">🚪 Sair</button>
+                </div>
+
+                <div class="controles-touch" id="controlesTouch">
+                    <div class="grupo-mover">
+                        <div class="botao-touch" id="btnEsquerda">◀</div>
+                        <div class="botao-touch" id="btnDireita">▶</div>
+                    </div>
+                    <div class="botao-touch atirar" id="btnAtirar">●</div>
+                </div>
+            </div>
+
+            <div id="overlay-vitoria" class="sobreposicao-canvas">
+                <h1 class="texto-vitoria">ESTÁGIO SUPERADO!</h1>
+                <p class="subtexto" id="msg-vitoria">Pronto para a próxima etapa?</p>
+                <div class="estatisticas-fim" id="stats-vitoria"></div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content:center;">
+                    <button class="btn-grande principal" onclick="avançarNivel()">Próximo Nível 👉</button>
+                    <button class="btn-grande" onclick="sairDoJogo()">Menu</button>
+                </div>
+            </div>
+
+            <div id="overlay-derrota" class="sobreposicao-canvas">
+                <h1 class="texto-derrota">SISTEMA FALHOU</h1>
+                <p class="subtexto">Sua nave foi obliterada pelas forças inimigas.</p>
+                <div class="estatisticas-fim" id="stats-derrota"></div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content:center;">
+                    <button class="btn-grande principal" onclick="recomeçarEstadio()">🔄 Tentar Novamente</button>
+                    <button class="btn-grande" onclick="sairDoJogo()">Menu</button>
+                </div>
+            </div>
+
+            <div id="overlay-pausa" class="sobreposicao-canvas">
+                <h1 class="texto-pausa">JOGO PAUSADO</h1>
+                <p class="subtexto">Sistemas em espera. O universo aguarda seu retorno.</p>
+                <button class="btn-grande principal" onclick="alternarPausa()">▶️ Continuar Combatendo</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TELA D: CONFIGURAÇÕES -->
+    <div id="tela-config" class="tela">
+        <h1 class="logo-jogo" style="font-size:26px;">⚙️ CONFIGURAÇÕES</h1>
+        <div class="opcoes-config">
+            <div class="linha-opcao">
+                <span>Tema claro</span>
+                <label class="interruptor">
+                    <input type="checkbox" id="chkTema" onchange="alternarTema()">
+                    <span class="trilho-interruptor"></span>
+                </label>
+            </div>
+            <div class="linha-opcao">
+                <span>Efeitos sonoros</span>
+                <label class="interruptor">
+                    <input type="checkbox" id="chkSom" checked onchange="alternarSom()">
+                    <span class="trilho-interruptor"></span>
+                </label>
+            </div>
+            <div class="linha-opcao">
+                <span>Vibração de tela (shake)</span>
+                <label class="interruptor">
+                    <input type="checkbox" id="chkShake" checked onchange="alternarShake()">
+                    <span class="trilho-interruptor"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA E: SOBRE -->
+    <div id="tela-sobre" class="tela">
+        <h1 class="logo-jogo" style="font-size:26px;">ℹ️ SOBRE</h1>
+        <div class="cartao-sobre">
+            <p><strong>Space Defender — Edição Vanguard</strong></p>
+            <p>20 estágios por dificuldade, chefões, combos, power-ups e naves com identidade visual própria. Sobreviva, encadeie abates e desbloqueie o próximo nível de dificuldade.</p>
+            <p style="margin-top:14px;"><strong>Controles</strong></p>
+            <ul class="lista-controles">
+                <li>Mover nave <span class="tecla">← →</span></li>
+                <li>Atirar <span class="tecla">Espaço</span></li>
+                <li>Pausar <span class="tecla">P / Esc</span></li>
+                <li>Celular <span class="tecla">Toque na tela</span></li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<!-- DIALOG CUSTOMIZADO -->
+<dialog id="modalAlerta">
+    <h2 id="modalTitulo">Mensagem do Sistema</h2>
+    <p id="modalMsg">Conteúdo</p>
+    <button onclick="fecharModal()">Ok</button>
+</dialog>
+
+<script>
+/* ======================================================================
+   ÁUDIO — Sintetizador simples via Web Audio API (sem arquivos externos)
+   ====================================================================== */
+const AudioMotor = (() => {
+    let ctx = null;
+    let ligado = true;
+    function contexto() {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+    }
+    function tom({freq = 440, duracao = 0.1, tipo = 'square', volume = 0.15, deslizarPara = null, atraso = 0}) {
+        if (!ligado) return;
+        try {
+            const c = contexto();
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = tipo;
+            const inicio = c.currentTime + atraso;
+            osc.frequency.setValueAtTime(freq, inicio);
+            if (deslizarPara) osc.frequency.exponentialRampToValueAtTime(Math.max(deslizarPara,1), inicio + duracao);
+            gain.gain.setValueAtTime(volume, inicio);
+            gain.gain.exponentialRampToValueAtTime(0.001, inicio + duracao);
+            osc.connect(gain).connect(c.destination);
+            osc.start(inicio);
+            osc.stop(inicio + duracao + 0.02);
+        } catch(e) {}
+    }
+    function ruidoExplosao(volume = 0.2, duracao = 0.35) {
+        if (!ligado) return;
+        try {
+            const c = contexto();
+            const tamanhoBuffer = c.sampleRate * duracao;
+            const buffer = c.createBuffer(1, tamanhoBuffer, c.sampleRate);
+            const dados = buffer.getChannelData(0);
+            for (let i = 0; i < tamanhoBuffer; i++) {
+                dados[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / tamanhoBuffer, 2);
+            }
+            const fonte = c.createBufferSource();
+            fonte.buffer = buffer;
+            const filtro = c.createBiquadFilter();
+            filtro.type = 'lowpass';
+            filtro.frequency.setValueAtTime(1800, c.currentTime);
+            filtro.frequency.exponentialRampToValueAtTime(120, c.currentTime + duracao);
+            const gain = c.createGain();
+            gain.gain.setValueAtTime(volume, c.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duracao);
+            fonte.connect(filtro).connect(gain).connect(c.destination);
+            fonte.start();
+        } catch(e) {}
+    }
+    return {
+        definirLigado: (v) => ligado = v,
+        tiro: () => tom({freq: 880, deslizarPara: 440, duracao: 0.08, tipo: 'square', volume: 0.06}),
+        tiroInimigo: () => tom({freq: 200, deslizarPara: 90, duracao: 0.12, tipo: 'sawtooth', volume: 0.05}),
+        explosao: (grande=false) => { ruidoExplosao(grande ? 0.28 : 0.14, grande ? 0.5 : 0.25); },
+        dano: () => tom({freq: 160, deslizarPara: 60, duracao: 0.25, tipo: 'sawtooth', volume: 0.18}),
+        powerup: () => { tom({freq: 523, duracao: 0.09, tipo: 'triangle', volume: 0.12}); tom({freq: 784, duracao: 0.14, tipo: 'triangle', volume: 0.12, atraso: 0.08}); },
+        combo: (nivel) => tom({freq: 600 + nivel * 60, duracao: 0.07, tipo: 'sine', volume: 0.08}),
+        clique: () => tom({freq: 300, duracao: 0.05, tipo: 'square', volume: 0.06}),
+        vitoria: () => { [0,1,2,3].forEach(i => tom({freq: 523 * Math.pow(1.19, i), duracao: 0.18, tipo: 'triangle', volume: 0.14, atraso: i*0.12})); },
+        derrota: () => { tom({freq: 300, deslizarPara: 60, duracao: 0.6, tipo: 'sawtooth', volume: 0.16}); },
+        bossAlerta: () => { [0,1].forEach(i => tom({freq: 140, duracao: 0.3, tipo: 'sawtooth', volume: 0.12, atraso: i*0.35})); }
+    };
+})();
+
+/* ======================================================================
+   GERENCIAMENTO DE INTERFACE
+   ====================================================================== */
+const modal = document.getElementById('modalAlerta');
+function exibirModal(titulo, mensagem) {
+    document.getElementById('modalTitulo').innerText = titulo;
+    document.getElementById('modalMsg').innerText = mensagem;
+    modal.showModal();
+}
+function fecharModal() { modal.close(); }
+
+function alternarSidebar() {
+    document.getElementById('sidebarMenu').classList.toggle('aberta');
+    document.getElementById('fundoSidebar').classList.toggle('ativa');
+}
+function fecharSidebar() {
+    document.getElementById('sidebarMenu').classList.remove('aberta');
+    document.getElementById('fundoSidebar').classList.remove('ativa');
+}
+
+function mudarTela(idTela) {
+    AudioMotor.clique();
+    jogoAtivo = false;
+    jogoPausado = false;
+    fecharSidebar();
+    fecharOverlays();
+    document.getElementById('hudBoss').style.display = 'none';
+    document.getElementById('controlesTouch').classList.remove('ativa');
+    document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+    document.getElementById(idTela).classList.add('ativa');
+    if (idTela === 'tela-menu') atualizarBotoesMenu();
+}
+
+function alternarTema() {
+    document.body.classList.toggle('tema-claro');
+    localStorage.setItem('space_defender_tema', document.body.classList.contains('tema-claro') ? 'claro' : 'escuro');
+}
+function alternarSom() {
+    const on = document.getElementById('chkSom').checked;
+    AudioMotor.definirLigado(on);
+    localStorage.setItem('space_defender_som', on ? '1' : '0');
+}
+let shakeAtivado = true;
+function alternarShake() {
+    shakeAtivado = document.getElementById('chkShake').checked;
+    localStorage.setItem('space_defender_shake', shakeAtivado ? '1' : '0');
+}
+
+function fecharOverlays() {
+    document.getElementById('overlay-vitoria').classList.remove('ativa');
+    document.getElementById('overlay-derrota').classList.remove('ativa');
+    document.getElementById('overlay-pausa').classList.remove('ativa');
+}
+function mostrarOverlayVitoria(msg, stats) {
+    document.getElementById('msg-vitoria').innerText = msg;
+    document.getElementById('stats-vitoria').innerHTML = stats;
+    document.getElementById('overlay-vitoria').classList.add('ativa');
+    AudioMotor.vitoria();
+}
+function mostrarOverlayDerrota(stats) {
+    document.getElementById('stats-derrota').innerHTML = stats;
+    document.getElementById('overlay-derrota').classList.add('ativa');
+    AudioMotor.derrota();
+}
+function montarStatsHTML() {
+    const precisao = tirosDisparados > 0 ? Math.round((tirosCertos / tirosDisparados) * 100) : 0;
+    const tempo = Math.max(0, Math.round((Date.now() - tempoInicioEstadio) / 1000));
+    return `
+        <div class="stat"><div class="num">${pontos}</div><div class="lbl">Pontos</div></div>
+        <div class="stat"><div class="num">${precisao}%</div><div class="lbl">Precisão</div></div>
+        <div class="stat"><div class="num">${maiorCombo}x</div><div class="lbl">Maior combo</div></div>
+        <div class="stat"><div class="num">${tempo}s</div><div class="lbl">Tempo</div></div>
+    `;
+}
+
+/* ======================================================================
+   ESTADO GERAL / PERSISTÊNCIA
+   ====================================================================== */
+let dificuldadeAtual = 'normal';
+let estadioAtual = 1;
+let vidas = 5;
+let vidasMax = 5;
+let pontos = 0;
+let jogoAtivo = false;
+let jogoPausado = false;
+let tirosDisparados = 0;
+let tirosCertos = 0;
+let tempoInicioEstadio = Date.now();
+
+let progresso = { facil: 1, normal: 1, dificil: 1, modosLiberados: ['facil'] };
+let highscores = { facil: 0, normal: 0, dificil: 0 };
+
+if (localStorage.getItem('space_defender_progresso')) progresso = JSON.parse(localStorage.getItem('space_defender_progresso'));
+if (localStorage.getItem('space_defender_highscores')) highscores = JSON.parse(localStorage.getItem('space_defender_highscores'));
+if (localStorage.getItem('space_defender_tema') === 'claro') { document.body.classList.add('tema-claro'); document.getElementById('chkTema').checked = true; }
+if (localStorage.getItem('space_defender_som') === '0') { AudioMotor.definirLigado(false); document.getElementById('chkSom').checked = false; }
+if (localStorage.getItem('space_defender_shake') === '0') { shakeAtivado = false; document.getElementById('chkShake').checked = false; }
+
+function salvarDados() {
+    localStorage.setItem('space_defender_progresso', JSON.stringify(progresso));
+    localStorage.setItem('space_defender_highscores', JSON.stringify(highscores));
+    renderizarHighscores();
+}
+function renderizarHighscores() {
+    document.getElementById('hs-facil').innerText = highscores.facil;
+    document.getElementById('hs-normal').innerText = highscores.normal;
+    document.getElementById('hs-dificil').innerText = highscores.dificil;
+}
+function atualizarBotoesMenu() {
+    const normalOk = progresso.modosLiberados.includes('normal');
+    const dificilOk = progresso.modosLiberados.includes('dificil');
+    document.getElementById('btn-dif-normal').disabled = !normalOk;
+    document.getElementById('btn-dif-dificil').disabled = !dificilOk;
+    document.getElementById('cadeado-normal').style.display = normalOk ? 'none' : 'block';
+    document.getElementById('cadeado-dificil').style.display = dificilOk ? 'none' : 'block';
+}
+renderizarHighscores();
+atualizarBotoesMenu();
+
+/* ======================================================================
+   CANVAS / DETECÇÃO DE TOQUE
+   ====================================================================== */
+const canvas = document.getElementById("telaJogo");
+const ctx = canvas.getContext("2d");
+const ehTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+if (ehTouch) document.getElementById('controlesTouch').classList.add('ativa');
+
+/* ======================================================================
+   FUNDO ESTELAR (PARALAXE)
+   ====================================================================== */
+let camadasEstrelas = [];
+function gerarEstrelas() {
+    camadasEstrelas = [
+        { vel: 0.3, tamanho: 1, cor: 'rgba(255,255,255,0.5)', pontos: [] },
+        { vel: 0.7, tamanho: 1.6, cor: 'rgba(255,255,255,0.75)', pontos: [] },
+        { vel: 1.4, tamanho: 2.2, cor: 'rgba(255,255,255,1)', pontos: [] },
+    ];
+    camadasEstrelas.forEach(camada => {
+        const qtd = 45;
+        for (let i = 0; i < qtd; i++) {
+            camada.pontos.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, fase: Math.random() * Math.PI * 2 });
+        }
+    });
+}
+gerarEstrelas();
+function atualizarEstrelas() {
+    camadasEstrelas.forEach(camada => {
+        camada.pontos.forEach(p => {
+            p.y += camada.vel;
+            if (p.y > canvas.height) { p.y = 0; p.x = Math.random() * canvas.width; }
+        });
+    });
+}
+function desenharEstrelas() {
+    camadasEstrelas.forEach(camada => {
+        camada.pontos.forEach(p => {
+            const cintilar = 0.6 + 0.4 * Math.sin(Date.now()/500 + p.fase);
+            ctx.globalAlpha = cintilar;
+            ctx.fillStyle = camada.cor;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, camada.tamanho/2, 0, Math.PI*2);
+            ctx.fill();
+        });
+    });
+    ctx.globalAlpha = 1;
+}
+
+/* ======================================================================
+   ENTIDADES DO JOGO
+   ====================================================================== */
+const nave = { x: 280, y: 390, largura: 42, altura: 34, velocidade: 6.5, movendoEsquerda: false, movendoDireita: false, invulneravel: 0 };
+let tiros = [];
+let tirosInimigos = [];
+let inimigos = [];
+let podeAtirar = true;
+let particulas = [];
+let textosFlutuantes = [];
+let powerUps = [];
+let anguloNave = 0;
+let flamejarMotor = 0;
+
+// Combo
+let comboCount = 0;
+let comboTimer = 0;
+let maiorCombo = 0;
+const COMBO_JANELA = 90; // frames
+
+// Poderes ativos
+let poderes = {
+    escudo: 0,
+    tiroRapido: 0,
+    tiroTriplo: 0
+};
+const DEF_POWERUPS = {
+    escudo:   { emoji: '🛡️', cor: '#4af6c7', nome: 'Escudo' },
+    rapido:   { emoji: '⚡', cor: '#ffe14d', nome: 'Tiro Rápido' },
+    triplo:   { emoji: '🔱', cor: '#ff8e3c', nome: 'Tiro Triplo' },
+    vida:     { emoji: '❤️', cor: '#ff4d6d', nome: 'Vida Extra' }
+};
+
+// Screen shake
+let shakeTempo = 0;
+let shakeForca = 0;
+
+let boss = {
+    ativo: false, x: 0, y: 0, largura: 90, altura: 55,
+    vidaMaxima: 10, vidaAtual: 10, velocidadeX: 3, direcao: 1,
+    tempoUltimoTiro: 0, intervaloTiro: 1000, fase: 1, anguloNucleo: 0
+};
+
+function aplicarShake(forca, tempo) {
+    if (!shakeAtivado) return;
+    shakeForca = Math.max(shakeForca, forca);
+    shakeTempo = Math.max(shakeTempo, tempo);
+}
+
+function criarExplosao(x, y, cor, quantidade = 10, grande = false) {
+    for (let i = 0; i < quantidade; i++) {
+        const angulo = Math.random() * Math.PI * 2;
+        const vel = Math.random() * (grande ? 7 : 4.5) + 1;
+        particulas.push({
+            x, y,
+            vx: Math.cos(angulo) * vel,
+            vy: Math.sin(angulo) * vel,
+            tamanho: Math.random() * (grande ? 5 : 3.2) + 1.2,
+            vida: grande ? 50 : 32,
+            vidaMax: grande ? 50 : 32,
+            cor
+        });
+    }
+    // núcleo brilhante
+    particulas.push({ x, y, vx:0, vy:0, tamanho: grande ? 22 : 12, vida: 10, vidaMax: 10, cor: '#ffffff', nucleo: true });
+}
+
+function criarTextoFlutuante(x, y, texto, cor = '#ffffff', tamanho = 13) {
+    textosFlutuantes.push({ x, y, texto, vida: 45, vidaMax: 45, vy: -0.9, cor, tamanho });
+}
+
+function registrarAbate(pontosGanhos, x, y) {
+    comboCount++;
+    comboTimer = COMBO_JANELA;
+    maiorCombo = Math.max(maiorCombo, comboCount);
+    const multiplicador = 1 + Math.floor(comboCount / 5) * 0.5;
+    const totalPontos = Math.round(pontosGanhos * multiplicador);
+    pontos += totalPontos;
+    document.getElementById('pontosTxt').innerText = pontos;
+
+    const elCombo = document.getElementById('comboTxt');
+    elCombo.innerText = 'x' + multiplicador.toFixed(1).replace('.0','');
+    elCombo.classList.add('pulso');
+    setTimeout(() => elCombo.classList.remove('pulso'), 140);
+    if (comboCount > 1 && comboCount % 5 === 0) AudioMotor.combo(comboCount);
+
+    criarTextoFlutuante(x, y, '+' + totalPontos, multiplicador > 1 ? '#ffe14d' : '#ffffff', multiplicador > 1 ? 15 : 12);
+
+    if (pontos > highscores[dificuldadeAtual]) { highscores[dificuldadeAtual] = pontos; salvarDados(); }
+
+    // chance de dropar power-up
+    if (Math.random() < 0.14) spawnPowerUp(x, y);
+}
+
+function spawnPowerUp(x, y) {
+    const tipos = ['escudo', 'rapido', 'triplo', 'vida'];
+    const pesos = [3, 4, 3, vidas < vidasMax ? 2 : 0.3];
+    let total = pesos.reduce((a,b)=>a+b,0);
+    let r = Math.random() * total;
+    let tipo = tipos[0];
+    for (let i = 0; i < tipos.length; i++) { if (r < pesos[i]) { tipo = tipos[i]; break; } r -= pesos[i]; }
+    powerUps.push({ x, y, tipo, vy: 1.6, raio: 11, rot: 0 });
+}
+
+/* ======================================================================
+   PROGRESSÃO DE FASES
+   ====================================================================== */
+function selecionarDificuldade(dif) {
+    AudioMotor.clique();
+    dificuldadeAtual = dif;
+    document.getElementById('titulo-dificuldade').innerText = `Dificuldade: ${dif.toUpperCase()}`;
+    const container = document.getElementById('container-fases');
+    container.innerHTML = '';
+    let maxFasePermitida = progresso[dif] || 1;
+
+    for (let i = 1; i <= 20; i++) {
+        let btn = document.createElement('button');
+        btn.className = 'btn-fase' + (i === 20 ? ' chefe' : '');
+        btn.innerHTML = (i === 20 ? '👾' : i) + (i < maxFasePermitida ? '<span class="estrela-fase">✅</span>' : '');
+        if (i > maxFasePermitida) btn.disabled = true;
+        else btn.onclick = () => { AudioMotor.clique(); iniciarEstadio(i); };
+        container.appendChild(btn);
+    }
+    mudarTela('tela-fases');
+}
+
+function atualizarSelosPoder() {
+    const cont = document.getElementById('containerPoderes');
+    cont.innerHTML = '';
+    Object.keys(poderes).forEach(k => {
+        if (poderes[k] > 0) {
+            const info = DEF_POWERUPS[k === 'tiroRapido' ? 'rapido' : (k === 'tiroTriplo' ? 'triplo' : 'escudo')];
+            const el = document.createElement('div');
+            el.className = 'selo-poder visivel';
+            el.innerHTML = `<span class="bolha" style="background:${info.cor}22;border:1px solid ${info.cor};color:${info.cor}">${info.emoji}</span> ${Math.ceil(poderes[k]/60)}s`;
+            cont.appendChild(el);
+        }
+    });
+}
+
+function iniciarEstadio(numeroEstadio) {
+    estadioAtual = numeroEstadio;
+    vidas = 5; vidasMax = 5;
+    pontos = 0;
+    comboCount = 0; comboTimer = 0; maiorCombo = 0;
+    tirosDisparados = 0; tirosCertos = 0;
+    tempoInicioEstadio = Date.now();
+    poderes = { escudo: 0, tiroRapido: 0, tiroTriplo: 0 };
+    jogoPausado = false;
+    document.getElementById('btnPausa').innerText = "⏸️ Pausar";
+    tiros = []; tirosInimigos = []; inimigos = []; particulas = []; textosFlutuantes = []; powerUps = [];
+    nave.x = canvas.width/2 - nave.largura/2;
+    nave.invulneravel = 60;
+    fecharOverlays();
+    atualizarSelosPoder();
+
+    document.getElementById('faseTxt').innerText = estadioAtual;
+    document.getElementById('vidasTxt').innerText = vidas;
+    document.getElementById('pontosTxt').innerText = pontos;
+    document.getElementById('comboTxt').innerText = 'x1';
+
+    let modDif = 1.0;
+    if (dificuldadeAtual === 'facil') modDif = 0.8;
+    if (dificuldadeAtual === 'dificil') modDif = 1.6;
+
+    let velXBase = (1.5 + (estadioAtual * 0.18)) * modDif;
+    if (velXBase > 6.0) velXBase = 6.0;
+
+    if (estadioAtual === 20) {
+        boss.ativo = true;
+        boss.largura = dificuldadeAtual === 'dificil' ? 120 : (dificuldadeAtual === 'normal' ? 100 : 85);
+        boss.altura = 56;
+        boss.x = canvas.width / 2 - boss.largura / 2;
+        boss.y = 55;
+        boss.fase = 1;
+
+        let vidaBaseBoss = 15;
+        if (dificuldadeAtual === 'facil') vidaBaseBoss = 15;
+        if (dificuldadeAtual === 'normal') vidaBaseBoss = 30;
+        if (dificuldadeAtual === 'dificil') vidaBaseBoss = 55;
+
+        boss.vidaMaxima = vidaBaseBoss;
+        boss.vidaAtual = vidaBaseBoss;
+        boss.velocidadeX = (2.5 + modDif);
+        boss.intervaloTiro = Math.max(400, 1000 - (modDif * 250));
+
+        document.getElementById('hudBoss').style.display = 'block';
+        document.getElementById('barraBoss').style.width = '100%';
+        AudioMotor.bossAlerta();
+    } else {
+        boss.ativo = false;
+        document.getElementById('hudBoss').style.display = 'none';
+
+        // A frota cresce de forma constante a cada estágio (mais colunas E mais linhas),
+        // então cada fase tem bem mais naves para abater e dura muito mais tempo.
+        let baseColunas = dificuldadeAtual === 'facil' ? 5 : (dificuldadeAtual === 'normal' ? 6 : 7);
+        let colunasAdicionais = Math.floor(estadioAtual / 2);       // +1 coluna a cada 2 estágios
+        let linhasAdicionais = Math.floor(estadioAtual / 2);        // +1 linha a cada 2 estágios
+
+        const colunas = Math.min(baseColunas + colunasAdicionais, 16);
+        const lines = Math.min(2 + linhasAdicionais, 11);
+
+        // Espaçamento adaptável: com mais colunas, os blocos ficam um pouco mais
+        // compactos para continuarem cabendo dentro do canvas.
+        const larguraUtil = canvas.width - 24;
+        let espaçamentoX = Math.min(36, larguraUtil / colunas);
+        let larguraBloco = Math.max(16, espaçamentoX * 0.68);
+        let alturaBloco = Math.max(14, Math.min(20, espaçamentoX * 0.55));
+        let espaçamentoY = Math.max(20, Math.min(27, (300 / lines) + 6));
+
+        let margemEsquerda = (canvas.width - (colunas * espaçamentoX)) / 2 + (espaçamentoX - larguraBloco) / 2;
+
+        const tiposLinha = ['basico','basico','medio','medio','elite','elite','elite','elite','elite','elite','elite'];
+
+        for (let l = 0; l < lines; l++) {
+            const tipo = tiposLinha[Math.min(l, tiposLinha.length - 1)];
+            for (let c = 0; c < colunas; c++) {
+                inimigos.push({
+                    x: c * espaçamentoX + margemEsquerda,
+                    y: l * espaçamentoY + 46,
+                    largura: larguraBloco, altura: alturaBloco,
+                    velocidadeX: velXBase,
+                    velocidadeY: 10 + (estadioAtual * 0.4),
+                    tipo,
+                    fase: Math.random() * Math.PI * 2,
+                    tiroChance: 0.0006 * (1 + estadioAtual * 0.05) * modDif
+                });
+            }
+        }
+    }
+
+    mudarTela('tela-jogo');
+    jogoAtivo = true;
+}
+
+/* ======================================================================
+   PAUSA / NAVEGAÇÃO
+   ====================================================================== */
+function alternarPausa() {
+    if (!jogoAtivo && !jogoPausado) return;
+    if (!jogoPausado) {
+        jogoPausado = true; jogoAtivo = false;
+        document.getElementById('btnPausa').innerText = "▶️ Continuar";
+        document.getElementById('overlay-pausa').classList.add('ativa');
+    } else {
+        jogoPausado = false; jogoAtivo = true;
+        document.getElementById('btnPausa').innerText = "⏸️ Pausar";
+        document.getElementById('overlay-pausa').classList.remove('ativa');
+    }
+    AudioMotor.clique();
+}
+function recomeçarEstadio() { iniciarEstadio(estadioAtual); }
+function sairDoJogo() { mudarTela('tela-menu'); }
+
+function avançarNivel() {
+    if (estadioAtual === progresso[dificuldadeAtual] && estadioAtual < 20) {
+        progresso[dificuldadeAtual] = estadioAtual + 1;
+        salvarDados();
+    }
+    if (estadioAtual < 20) {
+        iniciarEstadio(estadioAtual + 1);
+    } else {
+        let mensagemModo = "";
+        if (dificuldadeAtual === 'facil' && !progresso.modosLiberados.includes('normal')) {
+            progresso.modosLiberados.push('normal');
+            mensagemModo = "\n\n🔓 MODO NORMAL DESBLOQUEADO!";
+        } else if (dificuldadeAtual === 'normal' && !progresso.modosLiberados.includes('dificil')) {
+            progresso.modosLiberados.push('dificil');
+            mensagemModo = "\n\n🔓 MODO DIFÍCIL DESBLOQUEADO!";
+        }
+        salvarDados();
+        sairDoJogo();
+        exibirModal("VITÓRIA ABSOLUTA", `🏆 INCRÍVEL! Você aniquilou o Chefão e salvou o universo no modo ${dificuldadeAtual.toUpperCase()}!${mensagemModo}`);
+    }
+}
+
+/* ======================================================================
+   CONTROLES — TECLADO
+   ====================================================================== */
+window.addEventListener("keydown", (e) => {
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && (jogoAtivo || jogoPausado)) {
+        alternarPausa();
+        return;
+    }
+    if (!jogoAtivo) return;
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") nave.movendoEsquerda = true;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") nave.movendoDireita = true;
+    if (e.key === " ") { e.preventDefault(); disparar(); }
+});
+window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") nave.movendoEsquerda = false;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") nave.movendoDireita = false;
+});
+
+/* ======================================================================
+   CONTROLES — TOQUE
+   ====================================================================== */
+function ligarBotaoTouch(id, aoIniciar, aoParar) {
+    const el = document.getElementById(id);
+    const iniciar = (ev) => { ev.preventDefault(); aoIniciar(); };
+    const parar = (ev) => { if(ev) ev.preventDefault(); aoParar && aoParar(); };
+    el.addEventListener('touchstart', iniciar, {passive:false});
+    el.addEventListener('touchend', parar, {passive:false});
+    el.addEventListener('touchcancel', parar, {passive:false});
+    el.addEventListener('mousedown', iniciar);
+    el.addEventListener('mouseup', parar);
+    el.addEventListener('mouseleave', parar);
+}
+ligarBotaoTouch('btnEsquerda', () => nave.movendoEsquerda = true, () => nave.movendoEsquerda = false);
+ligarBotaoTouch('btnDireita', () => nave.movendoDireita = true, () => nave.movendoDireita = false);
+let atirandoContinuo = null;
+ligarBotaoTouch('btnAtirar',
+    () => { disparar(); atirandoContinuo = setInterval(disparar, 170); },
+    () => { clearInterval(atirandoContinuo); }
+);
+
+// arrastar direto no canvas também move a nave
+let arrastando = false;
+canvas.addEventListener('touchstart', (e) => { arrastando = true; moverNaveParaToque(e); }, {passive:true});
+canvas.addEventListener('touchmove', (e) => { if (arrastando) moverNaveParaToque(e); }, {passive:true});
+canvas.addEventListener('touchend', () => arrastando = false);
+function moverNaveParaToque(e) {
+    if (!jogoAtivo) return;
+    const rect = canvas.getBoundingClientRect();
+    const escala = canvas.width / rect.width;
+    const toqueX = (e.touches[0].clientX - rect.left) * escala;
+    nave.x = Math.min(Math.max(toqueX - nave.largura/2, 0), canvas.width - nave.largura);
+}
+
+function disparar() {
+    if (!jogoAtivo || !podeAtirar) return;
+    const intervalo = poderes.tiroRapido > 0 ? 85 : 160;
+    if (poderes.tiroTriplo > 0) {
+        tiros.push({ x: nave.x + nave.largura/2 - 2, y: nave.y, largura: 4, altura: 14, velocidade: 9.5, vx: -1.6 });
+        tiros.push({ x: nave.x + nave.largura/2 - 2, y: nave.y, largura: 4, altura: 14, velocidade: 9.5, vx: 0 });
+        tiros.push({ x: nave.x + nave.largura/2 - 2, y: nave.y, largura: 4, altura: 14, velocidade: 9.5, vx: 1.6 });
+        tirosDisparados += 3;
+    } else {
+        tiros.push({ x: nave.x + nave.largura/2 - 2, y: nave.y, largura: 4, altura: 14, velocidade: 9.5, vx: 0 });
+        tirosDisparados++;
+    }
+    AudioMotor.tiro();
+    podeAtirar = false;
+    setTimeout(() => podeAtirar = true, intervalo);
+}
+
+/* ======================================================================
+   ATUALIZAÇÃO
+   ====================================================================== */
+function atualizar() {
+    atualizarEstrelas();
+    if (!jogoAtivo) return;
+
+    // decaimento shake
+    if (shakeTempo > 0) shakeTempo--;
+
+    // decaimento combo
+    if (comboTimer > 0) { comboTimer--; if (comboTimer === 0) { comboCount = 0; document.getElementById('comboTxt').innerText = 'x1'; } }
+
+    // decaimento poderes
+    let precisaAtualizarSelos = false;
+    Object.keys(poderes).forEach(k => { if (poderes[k] > 0) { poderes[k]--; precisaAtualizarSelos = true; if (poderes[k] === 0) precisaAtualizarSelos = true; } });
+    if (precisaAtualizarSelos && (Date.now() % 4 === 0)) atualizarSelosPoder();
+
+    if (nave.invulneravel > 0) nave.invulneravel--;
+
+    // Movimento jogador com leve inclinação
+    let alvoAngulo = 0;
+    if (nave.movendoEsquerda && nave.x > 0) { nave.x -= nave.velocidade; alvoAngulo = -0.18; }
+    if (nave.movendoDireita && nave.x < canvas.width - nave.largura) { nave.x += nave.velocidade; alvoAngulo = 0.18; }
+    anguloNave += (alvoAngulo - anguloNave) * 0.2;
+    flamejarMotor = (flamejarMotor + 1) % 1000;
+
+    // Tiros aliados
+    for (let i = tiros.length - 1; i >= 0; i--) {
+        tiros[i].y -= tiros[i].velocidade;
+        tiros[i].x += tiros[i].vx || 0;
+        if (tiros[i].y < -20) tiros.splice(i, 1);
+    }
+
+    // Tiros inimigos
+    for (let i = tirosInimigos.length - 1; i >= 0; i--) {
+        let ti = tirosInimigos[i];
+        ti.y += ti.velocidade;
+        if (ti.y > canvas.height) {
+            tirosInimigos.splice(i, 1);
+        } else if (colide(ti, nave)) {
+            tirosInimigos.splice(i, 1);
+            processarDano();
+        }
+    }
+
+    // Power-ups caindo
+    for (let i = powerUps.length - 1; i >= 0; i--) {
+        const p = powerUps[i];
+        p.y += p.vy; p.rot += 0.05;
+        if (p.y > canvas.height + 20) { powerUps.splice(i, 1); continue; }
+        const dx = (p.x) - (nave.x + nave.largura/2);
+        const dy = (p.y) - (nave.y + nave.altura/2);
+        if (Math.sqrt(dx*dx + dy*dy) < p.raio + 18) {
+            coletarPowerUp(p.tipo, p.x, p.y);
+            powerUps.splice(i, 1);
+        }
+    }
+
+    if (boss.ativo) atualizarBoss(); else atualizarInimigosComuns();
+
+    // Partículas
+    for (let i = particulas.length - 1; i >= 0; i--) {
+        let p = particulas[i];
+        p.x += p.vx; p.y += p.vy; p.vida--; p.vy += 0.035;
+        if (p.vida <= 0) particulas.splice(i, 1);
+    }
+    // Textos flutuantes
+    for (let i = textosFlutuantes.length - 1; i >= 0; i--) {
+        let t = textosFlutuantes[i];
+        t.y += t.vy; t.vida--;
+        if (t.vida <= 0) textosFlutuantes.splice(i, 1);
+    }
+}
+
+function colide(a, b) {
+    const bx = b.x, by = b.y, bl = b.largura, ba = b.altura;
+    return a.x < bx + bl && a.x + a.largura > bx && a.y < by + ba && a.y + a.altura > by;
+}
+
+function coletarPowerUp(tipo, x, y) {
+    AudioMotor.powerup();
+    criarExplosao(x, y, DEF_POWERUPS[tipo].cor, 14);
+    if (tipo === 'vida') {
+        vidas = Math.min(vidas + 1, vidasMax);
+        document.getElementById('vidasTxt').innerText = vidas;
+        criarTextoFlutuante(x, y - 10, '+1 VIDA', '#ff4d6d', 14);
+    } else if (tipo === 'escudo') {
+        poderes.escudo = 420;
+        criarTextoFlutuante(x, y - 10, 'ESCUDO!', '#4af6c7', 14);
+    } else if (tipo === 'rapido') {
+        poderes.tiroRapido = 420;
+        criarTextoFlutuante(x, y - 10, 'TIRO RÁPIDO!', '#ffe14d', 14);
+    } else if (tipo === 'triplo') {
+        poderes.tiroTriplo = 420;
+        criarTextoFlutuante(x, y - 10, 'TIRO TRIPLO!', '#ff8e3c', 14);
+    }
+    atualizarSelosPoder();
+}
+
+function atualizarBoss() {
+    boss.x += boss.velocidadeX * boss.direcao;
+    if (boss.x + boss.largura >= canvas.width || boss.x <= 0) boss.direcao *= -1;
+    boss.anguloNucleo += 0.05;
+
+    let agora = Date.now();
+    if (agora - boss.tempoUltimoTiro > boss.intervaloTiro) {
+        const nCanhoes = boss.fase >= 2 ? 3 : 1;
+        for (let k = 0; k < nCanhoes; k++) {
+            const offset = (k - (nCanhoes-1)/2) * (boss.largura/3);
+            tirosInimigos.push({
+                x: boss.x + boss.largura/2 - 3 + offset, y: boss.y + boss.altura,
+                largura: 6, altura: 15,
+                velocidade: 5 + (dificuldadeAtual === 'dificil' ? 2 : 0)
+            });
+        }
+        boss.tempoUltimoTiro = agora;
+        AudioMotor.tiroInimigo();
+    }
+
+    for (let tIdx = tiros.length - 1; tIdx >= 0; tIdx--) {
+        let tiro = tiros[tIdx];
+        if (colide(tiro, boss)) {
+            tiros.splice(tIdx, 1);
+            boss.vidaAtual--;
+            tirosCertos++;
+            registrarAbate(50, tiro.x, tiro.y);
+
+            let pctVida = Math.max(0, (boss.vidaAtual / boss.vidaMaxima) * 100);
+            document.getElementById('barraBoss').style.width = `${pctVida}%`;
+            if (pctVida < 50 && boss.fase === 1) { boss.fase = 2; boss.intervaloTiro *= 0.75; }
+
+            criarExplosao(tiro.x, tiro.y, "#ff9f43", 6);
+            aplicarShake(3, 6);
+
+            if (boss.vidaAtual <= 0) {
+                jogoAtivo = false;
+                boss.ativo = false;
+                document.getElementById('hudBoss').style.display = 'none';
+                criarExplosao(boss.x + boss.largura/2, boss.y + boss.altura/2, "#ff4757", 60, true);
+                aplicarShake(14, 30);
+                AudioMotor.explosao(true);
+                setTimeout(() => {
+                    mostrarOverlayVitoria(`🏆 CHEFÃO ELIMINADO! Modo ${dificuldadeAtual.toUpperCase()} Concluído!`, montarStatsHTML());
+                }, 650);
+            }
+        }
+    }
+}
+
+function atualizarInimigosComuns() {
+    let inverter = false;
+    inimigos.forEach(inimigo => {
+        inimigo.x += inimigo.velocidadeX;
+        if (inimigo.x + inimigo.largura >= canvas.width || inimigo.x <= 0) inverter = true;
+        if (colide(inimigo, nave)) processarDano();
+        // tiro aleatório de inimigos comuns
+        if (Math.random() < inimigo.tiroChance) {
+            tirosInimigos.push({ x: inimigo.x + inimigo.largura/2 - 2, y: inimigo.y + inimigo.altura, largura: 4, altura: 12, velocidade: 4.2 });
+            AudioMotor.tiroInimigo();
+        }
+    });
+
+    if (inverter) {
+        inimigos.forEach(inimigo => {
+            inimigo.velocidadeX *= -1;
+            inimigo.y += inimigo.velocidadeY;
+            if (inimigo.y + inimigo.altura >= nave.y) processarDano();
+        });
+    }
+
+    for (let tIdx = tiros.length - 1; tIdx >= 0; tIdx--) {
+        let tiro = tiros[tIdx];
+        for (let iIdx = inimigos.length - 1; iIdx >= 0; iIdx--) {
+            let inimigo = inimigos[iIdx];
+            if (colide(tiro, inimigo)) {
+                const cor = inimigo.tipo === 'elite' ? getComputedStyle(document.body).getPropertyValue('--cor-inimigo3').trim()
+                          : inimigo.tipo === 'medio' ? getComputedStyle(document.body).getPropertyValue('--cor-inimigo2').trim()
+                          : getComputedStyle(document.body).getPropertyValue('--cor-inimigo').trim();
+                criarExplosao(inimigo.x + inimigo.largura/2, inimigo.y + inimigo.altura/2, cor, 10);
+                AudioMotor.explosao(false);
+                aplicarShake(1.5, 4);
+
+                inimigos.splice(iIdx, 1);
+                tiros.splice(tIdx, 1);
+                tirosCertos++;
+                const basePontos = inimigo.tipo === 'elite' ? 200 : inimigo.tipo === 'medio' ? 150 : 100;
+                registrarAbate(basePontos, inimigo.x + inimigo.largura/2, inimigo.y);
+
+                if (inimigos.length === 0) {
+                    jogoAtivo = false;
+                    setTimeout(() => {
+                        mostrarOverlayVitoria(`Estágio ${estadioAtual} concluído com sucesso!`, montarStatsHTML());
+                    }, 420);
+                }
+                break;
+            }
+        }
+    }
+}
+
+function processarDano() {
+    if (nave.invulneravel > 0) return;
+    if (poderes.escudo > 0) {
+        poderes.escudo = 0;
+        atualizarSelosPoder();
+        criarExplosao(nave.x + nave.largura/2, nave.y + nave.altura/2, "#4af6c7", 18);
+        criarTextoFlutuante(nave.x + nave.largura/2, nave.y - 6, 'ESCUDO ABSORVEU!', '#4af6c7', 12);
+        aplicarShake(4, 10);
+        nave.invulneravel = 40;
+        AudioMotor.dano();
+        return;
+    }
+    vidas--;
+    comboCount = 0; comboTimer = 0;
+    document.getElementById('comboTxt').innerText = 'x1';
+    document.getElementById('vidasTxt').innerText = vidas;
+    criarExplosao(nave.x + nave.largura/2, nave.y + nave.altura/2, "#ffffff", 20, true);
+    aplicarShake(9, 18);
+    AudioMotor.dano();
+    nave.invulneravel = 90;
+
+    if (vidas <= 0) {
+        jogoAtivo = false;
+        document.getElementById('hudBoss').style.display = 'none';
+        setTimeout(() => mostrarOverlayDerrota(montarStatsHTML()), 500);
+    } else {
+        tiros = []; tirosInimigos = [];
+        if (!boss.ativo) inimigos.forEach(i => i.y = Math.max(45, i.y - 50));
+    }
+}
+
+/* ======================================================================
+   RENDERIZAÇÃO
+   ====================================================================== */
+function desenharNave(x, y, largura, altura, angulo, invulneravel, temEscudo) {
+    ctx.save();
+    ctx.translate(x + largura/2, y + altura/2);
+    ctx.rotate(angulo);
+    ctx.translate(-largura/2, -altura/2);
+
+    if (invulneravel > 0 && Math.floor(invulneravel/4) % 2 === 0) ctx.globalAlpha = 0.35;
+
+    const corNeon = getComputedStyle(document.body).getPropertyValue('--cor-neon').trim();
+
+    // chama do motor
+    if (jogoAtivo) {
+        const flick = 6 + Math.sin(flamejarMotor * 0.9) * 5 + Math.random() * 4;
+        const grad = ctx.createLinearGradient(0, altura, 0, altura + flick);
+        grad.addColorStop(0, '#ffe14d');
+        grad.addColorStop(1, 'rgba(255,142,60,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(largura*0.32, altura - 2);
+        ctx.lineTo(largura*0.5, altura + flick);
+        ctx.lineTo(largura*0.68, altura - 2);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    // corpo
+    const corpoGrad = ctx.createLinearGradient(0, 0, 0, altura);
+    corpoGrad.addColorStop(0, '#e8faf4');
+    corpoGrad.addColorStop(0.4, corNeon);
+    corpoGrad.addColorStop(1, '#0f6b56');
+    ctx.fillStyle = corpoGrad;
+
+    ctx.beginPath();
+    ctx.moveTo(largura*0.5, 0);
+    ctx.lineTo(largura*0.72, altura*0.55);
+    ctx.lineTo(largura*0.98, altura*0.95);
+    ctx.lineTo(largura*0.66, altura*0.78);
+    ctx.lineTo(largura*0.5, altura*0.98);
+    ctx.lineTo(largura*0.34, altura*0.78);
+    ctx.lineTo(largura*0.02, altura*0.95);
+    ctx.lineTo(largura*0.28, altura*0.55);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.4)';
+    ctx.lineWidth = 0.6;
+    ctx.stroke();
+
+    // cockpit
+    ctx.fillStyle = '#0b1830';
+    ctx.beginPath();
+    ctx.ellipse(largura*0.5, altura*0.4, largura*0.11, altura*0.16, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(180,230,255,.85)';
+    ctx.beginPath();
+    ctx.ellipse(largura*0.47, altura*0.35, largura*0.045, altura*0.07, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // escudo visual
+    if (temEscudo) {
+        ctx.save();
+        ctx.globalAlpha = 0.5 + Math.sin(Date.now()/150)*0.15;
+        ctx.strokeStyle = '#4af6c7';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(x + largura/2, y + altura/2, largura*0.85, altura*0.9, 0, 0, Math.PI*2);
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
+function desenharInimigo(inimigo) {
+    const { x, y, largura: l, altura: a, tipo, fase } = inimigo;
+    const bob = Math.sin(Date.now()/300 + fase) * 2;
+    let cor1, cor2;
+    if (tipo === 'elite') { cor1 = getComputedStyle(document.body).getPropertyValue('--cor-inimigo3').trim(); cor2 = '#5a2f96'; }
+    else if (tipo === 'medio') { cor1 = getComputedStyle(document.body).getPropertyValue('--cor-inimigo2').trim(); cor2 = '#a3450f'; }
+    else { cor1 = getComputedStyle(document.body).getPropertyValue('--cor-inimigo').trim(); cor2 = '#8c1e33'; }
+
+    ctx.save();
+    ctx.translate(x + l/2, y + a/2 + bob);
+
+    const corpoGrad = ctx.createLinearGradient(0, -a/2, 0, a/2);
+    corpoGrad.addColorStop(0, cor1);
+    corpoGrad.addColorStop(1, cor2);
+    ctx.fillStyle = corpoGrad;
+
+    ctx.beginPath();
+    ctx.moveTo(0, -a/2);
+    ctx.lineTo(l/2, -a*0.08);
+    ctx.lineTo(l*0.38, a/2);
+    ctx.lineTo(-l*0.38, a/2);
+    ctx.lineTo(-l/2, -a*0.08);
+    ctx.closePath();
+    ctx.fill();
+
+    // olhos
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(-l*0.16, -a*0.05, 2.6, 0, Math.PI*2);
+    ctx.arc(l*0.16, -a*0.05, 2.6, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    const olharX = Math.sin(Date.now()/700 + fase) * 1;
+    ctx.beginPath();
+    ctx.arc(-l*0.16 + olharX, -a*0.05, 1.2, 0, Math.PI*2);
+    ctx.arc(l*0.16 + olharX, -a*0.05, 1.2, 0, Math.PI*2);
+    ctx.fill();
+
+    if (tipo === 'elite') {
+        ctx.strokeStyle = 'rgba(255,255,255,.5)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(-l*0.5,-a*0.08); ctx.lineTo(-l*0.65,-a*0.5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(l*0.5,-a*0.08); ctx.lineTo(l*0.65,-a*0.5); ctx.stroke();
+    }
+    ctx.restore();
+}
+
+function desenharBoss() {
+    const { x, y, largura: l, altura: a, anguloNucleo, fase } = boss;
+    ctx.save();
+    ctx.translate(x + l/2, y + a/2);
+
+    const corBoss = getComputedStyle(document.body).getPropertyValue('--cor-boss').trim();
+    const corBase = fase >= 2 ? '#ff4757' : corBoss;
+
+    // asas laterais
+    ctx.fillStyle = '#3a2418';
+    ctx.beginPath();
+    ctx.moveTo(-l/2, -a*0.1); ctx.lineTo(-l*0.66, a*0.35); ctx.lineTo(-l*0.5, a*0.5); ctx.lineTo(-l*0.32, a*0.05); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(l/2, -a*0.1); ctx.lineTo(l*0.66, a*0.35); ctx.lineTo(l*0.5, a*0.5); ctx.lineTo(l*0.32, a*0.05); ctx.closePath(); ctx.fill();
+
+    // corpo principal
+    const grad = ctx.createLinearGradient(0, -a/2, 0, a/2);
+    grad.addColorStop(0, '#5c4535');
+    grad.addColorStop(0.5, corBase);
+    grad.addColorStop(1, '#3a2418');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-l*0.32, -a*0.45);
+    ctx.lineTo(l*0.32, -a*0.45);
+    ctx.lineTo(l*0.42, a*0.15);
+    ctx.lineTo(l*0.2, a*0.5);
+    ctx.lineTo(-l*0.2, a*0.5);
+    ctx.lineTo(-l*0.42, a*0.15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.3)';
+    ctx.stroke();
+
+    // núcleo pulsante
+    const pulso = 1 + Math.sin(anguloNucleo*2)*0.12;
+    ctx.save();
+    ctx.rotate(anguloNucleo);
+    ctx.fillStyle = '#fff8e1';
+    ctx.shadowColor = corBase;
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.arc(0, 0, l*0.11*pulso, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    // canhões
+    ctx.fillStyle = '#222';
+    ctx.fillRect(-l*0.08, a*0.42, l*0.16, 12);
+    if (fase >= 2) {
+        ctx.fillRect(-l*0.3, a*0.32, 10, 10);
+        ctx.fillRect(l*0.2, a*0.32, 10, 10);
+    }
+
+    ctx.restore();
+}
+
+function desenharPowerUp(p) {
+    const info = DEF_POWERUPS[p.tipo];
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = info.cor + '33';
+    ctx.strokeStyle = info.cor;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI/3)*i;
+        const px = Math.cos(ang)*p.raio, py = Math.sin(ang)*p.raio;
+        if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(info.emoji, p.x, p.y+1);
+}
+
+function desenhar() {
+    ctx.save();
+    if (shakeTempo > 0) {
+        const dx = (Math.random()-0.5)*shakeForca;
+        const dy = (Math.random()-0.5)*shakeForca;
+        ctx.translate(dx, dy);
+    }
+
+    ctx.clearRect(-20, -20, canvas.width+40, canvas.height+40);
+
+    // fundo nebuloso sutil
+    const nebulosa = ctx.createRadialGradient(canvas.width*0.5, canvas.height*0.2, 10, canvas.width*0.5, canvas.height*0.5, canvas.width*0.8);
+    nebulosa.addColorStop(0, 'rgba(74,246,199,0.05)');
+    nebulosa.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = nebulosa;
+    ctx.fillRect(0,0,canvas.width, canvas.height);
+
+    desenharEstrelas();
+
+    // Partículas (atrás dos elementos principais)
+    particulas.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.vida / p.vidaMax);
+        ctx.fillStyle = p.cor;
+        if (p.nucleo) {
+            ctx.shadowColor = p.cor; ctx.shadowBlur = 14;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.tamanho * (p.vida/p.vidaMax), 0, Math.PI*2); ctx.fill();
+            ctx.shadowBlur = 0;
+        } else {
+            ctx.fillRect(p.x, p.y, p.tamanho, p.tamanho);
+        }
+    });
+    ctx.globalAlpha = 1;
+
+    if (jogoAtivo || jogoPausado) {
+        // power-ups
+        powerUps.forEach(desenharPowerUp);
+
+        // nave
+        desenharNave(nave.x, nave.y, nave.largura, nave.altura, anguloNave, nave.invulneravel, poderes.escudo > 0);
+
+        // tiros do jogador
+        tiros.forEach(t => {
+            const grad = ctx.createLinearGradient(0, t.y, 0, t.y+t.altura);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(1, '#ffff55');
+            ctx.fillStyle = grad;
+            ctx.shadowColor = '#ffff55'; ctx.shadowBlur = 6;
+            ctx.fillRect(t.x, t.y, t.largura, t.altura);
+            ctx.shadowBlur = 0;
+        });
+
+        // tiros inimigos
+        ctx.fillStyle = "#ff4757";
+        ctx.shadowColor = '#ff4757'; ctx.shadowBlur = 5;
+        tirosInimigos.forEach(ti => ctx.fillRect(ti.x, ti.y, ti.largura, ti.altura));
+        ctx.shadowBlur = 0;
+
+        if (boss.ativo) desenharBoss();
+        else inimigos.forEach(desenharInimigo);
+    } else {
+        if (document.getElementById('tela-jogo').classList.contains('ativa')) {
+            ctx.fillStyle = "rgba(200,200,220,0.5)";
+            ctx.textAlign = "center";
+            ctx.font = "600 13px 'Rajdhani', sans-serif";
+            ctx.fillText("PREPARANDO COMPONENTES DE COMBATE...", canvas.width / 2, canvas.height / 2);
+        }
+    }
+
+    // Textos flutuantes (na frente de tudo)
+    textosFlutuantes.forEach(t => {
+        ctx.globalAlpha = Math.max(0, t.vida / t.vidaMax);
+        ctx.fillStyle = t.cor;
+        ctx.font = `bold ${t.tamanho}px 'Rajdhani', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(t.texto, t.x, t.y);
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+}
+
+function gameLoop() {
+    atualizar();
+    desenhar();
+    requestAnimationFrame(gameLoop);
+}
+gameLoop();
+</script>
+</body>
+</html>
