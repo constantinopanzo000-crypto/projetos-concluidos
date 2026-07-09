@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Finanças Elite | SMART-CODE</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-dark"> <!-- Classe inicial do tema: Obsidian -->
+
+    <!-- MENU LATERAL MÓVEL (Sidebar) -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">❖</span>
+                <span class="logo-text">SMART-CODE</span>
+            </div>
+            <button class="close-btn" onclick="toggleSidebar()">✕</button>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <button class="menu-item active" onclick="mudarTela('dashboard', this)">
+                <span class="item-icon">📊</span> Painel Financeiro
+            </button>
+            <button class="menu-item" onclick="mudarTela('configuracoes', this)">
+                <span class="item-icon">⚙️</span> Configurações
+            </button>
+            <button class="menu-item" onclick="mudarTela('sobre', this)">
+                <span class="item-icon">ℹ️</span> Sobre o App
+            </button>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <p>v1.0.0</p>
+        </div>
+    </div>
+
+    <!-- CONTAINER PRINCIPAL DA APLICAÇÃO -->
+    <div class="app-container">
+        
+        <!-- CABEÇALHO FIXO -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="menu-trigger" onclick="toggleSidebar()">☰</button>
+                <h1 id="tituloTela">Painel Financeiro</h1>
+            </div>
+            <div class="saldo-display">
+                <span class="saldo-label">Saldo Disponível</span>
+                <span id="saldoAtual" class="saldo-valor">0,00 Kz</span>
+            </div>
+        </header>
+
+        <!-- ESPAÇO DE TELAS DINÂMICAS (Alternadas via JS) -->
+        <main class="app-content">
+
+            <!-- TELA 1: PAINEL FINANCEIRO (DASHBOARD) -->
+            <div class="tela active-tela" id="tela-dashboard">
+                <div class="dashboard-layout">
+                    <!-- Formulário Superior em Linha -->
+                    <section class="card form-card">
+                        <div class="form-row">
+                            <input type="text" id="descricao" placeholder="O que você comprou ou recebeu?" required>
+                            <input type="number" id="valor" placeholder="Valor (Kz)" required>
+                            <select id="tipo">
+                                <option value="entrada">📈 Entrada (Ganho)</option>
+                                <option value="saida">📉 Saída (Gasto)</option>
+                            </select>
+                            <button class="btn-primary" onclick="salvarTransacao()">Lançar</button>
+                        </div>
+                    </section>
+
+                    <!-- Histórico com Rolagem Interna Isolada -->
+                    <section class="card table-card">
+                        <div class="card-header">
+                            <h3>Extrato de Movimentações</h3>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Descrição</th>
+                                        <th>Valor</th>
+                                        <th>Tipo</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelaCorpo">
+                                    <!-- Injeção de linhas via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- TELA 2: CONFIGURAÇÕES (SISTEMA DE TEMAS) -->
+            <div class="tela" id="tela-configuracoes">
+                <div class="card settings-card">
+                    <h3>Personalização de Estilo</h3>
+                    <p class="settings-desc">Escolha a identidade visual que melhor se adapta ao seu ambiente de trabalho.</p>
+                    
+                    <div class="theme-grid">
+                        <button class="theme-selector dark-select active-theme" onclick="aplicarTema('dark')">
+                            <div class="preview-box preview-dark"></div>
+                            <span>Deep Obsidian (Escuro)</span>
+                        </button>
+                        <button class="theme-selector light-select" onclick="aplicarTema('light')">
+                            <div class="preview-box preview-light"></div>
+                            <span>Light Frost (Claro)</span>
+                        </button>
+                        <button class="theme-selector matrix-select" onclick="aplicarTema('matrix')">
+                            <div class="preview-box preview-matrix"></div>
+                            <span>Cyber Code (Matriz)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TELA 3: SOBRE O APLICATIVO (CORPORATIVO) -->
+            <div class="tela" id="tela-sobre">
+                <div class="card sobre-card">
+                    <div class="branding-header">
+                        <div class="big-logo">❖</div>
+                        <h2>Finanças Elite Pro</h2>
+                        <span class="corporate-tag">Desenvolvido por SMART-CODE Corporation</span>
+                    </div>
+                    <hr class="divider">
+                    <p class="app-description">
+                        O Finanças Elite Pro é um sistema moderno de gestão financeira pessoal desenvolvido para oferecer controlo total sobre entradas e saídas de forma simples, rápida e visualmente intuitiva. Construído com uma arquitetura híbrida baseada em Python, SQLite e interface WebEngine, o aplicativo combina desempenho local com uma experiência de utilizador fluida e responsiva.
+
+                        Este projeto foi desenvolvido pela SMART-CODE Corporation, com foco em eficiência, organização e design moderno inspirado em interfaces contemporâneas de alta produtividade.
+
+                        A aplicação permite o registo, visualização e remoção de transações financeiras em tempo real, garantindo persistência segura de dados e atualização dinâmica da interface sem necessidade de recarregamento.
+
+                        Com um sistema de temas personalizáveis e uma interface modular, o Finanças Elite Pro adapta-se a diferentes estilos de uso, oferecendo uma experiência confortável tanto em ambientes escuros quanto claros.
+                    </p>
+                    <div class="tech-stack">
+                        <span class="tech-badge">Economize</span>
+                        <span class="tech-badge">Diversifica</span>
+                        <span class="tech-badge">Progredi</span>
+                        <span class="tech-badge">Esquilibre</span>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Máscara de fundo (Overlay) para fechar o menu ao clicar fora -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- MODAL DIALOG NATIVO (Substituto Premium do Alert) -->
+    <dialog id="modalAviso" class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-icon" id="modalIcone">⚠️</div>
+            <h4 id="modalTitulo">Mensagem do Sistema</h4>
+            <p id="modalMensagem">Ocorreu um erro ao processar a operação.</p>
+            <button class="btn-primary btn-modal" onclick="fecharModal()">Entendido</button>
+        </div>
+    </dialog>
+
+    <!-- 1º Infraestrutura de Canal de Comunicação Local do Qt -->
+    <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+    
+    <!-- 2º Lógica de negócio e renderização da interface -->
+    <script src="js/script.js"></script>
+</body>
+</html>

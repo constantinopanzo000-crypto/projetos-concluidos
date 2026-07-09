@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Senhas</title>
+<link rel="stylesheet" href="icons/all.min.css">
+<style>
+html, body {
+    overflow: hidden; 
+}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f0; color: #1a1a18; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  .app { width: 100%; max-width: 460px; }
+  h1 { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+  .sub { font-size: 14px; color: #888; margin-bottom: 24px; }
+  .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .section-label { font-size: 12px; color: #888; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+
+  /* Display da senha */
+  .pw-box { background: #0f172a; border-radius: 12px; padding: 20px; margin-bottom: 20px; position: relative; }
+  .pw-text { font-family: monospace; font-size: 17px; color: #e2e8f0; letter-spacing: 1.5px; line-height: 1.7; word-break: break-all; min-height: 52px; }
+  .pw-text .char-upper { color: #60a5fa; }
+  .pw-text .char-lower { color: #f8fafc; }
+  .pw-text .char-num   { color: #34d399; }
+  .pw-text .char-sym   { color: #f472b6; }
+
+  /* Força */
+  .strength-wrap { margin-bottom: 20px; }
+  .strength-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .strength-lbl { font-size: 13px; color: #888; }
+  .strength-name { font-size: 13px; font-weight: 700; }
+  .bars { display: flex; gap: 4px; }
+  .bar { flex: 1; height: 6px; border-radius: 3px; background: #e8e8e2; transition: background 0.3s; }
+
+  /* Slider */
+  .slider-wrap { margin-bottom: 20px; }
+  .slider-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .slider-lbl { font-size: 13px; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .slider-val { font-size: 22px; font-weight: 700; color: #1a1a18; }
+  input[type=range] { width: 100%; accent-color: #3b82f6; height: 20px; cursor: pointer; }
+
+  /* Checkboxes */
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid #e0e0d8; border-radius: 10px; cursor: pointer; transition: all 0.15s; user-select: none; }
+  .opt:hover { border-color: #93c5fd; background: #eff6ff; }
+  .opt.checked { border-color: #3b82f6; background: #eff6ff; }
+  .opt input { display: none; }
+  .opt-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .opt-text { font-size: 13px; font-weight: 600; color: #1a1a18; }
+  .opt-sub  { font-size: 11px; color: #888; }
+
+  /* Botões */
+  .btn-row { display: flex; gap: 8px; }
+  .btn { flex: 1; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; border: none; }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: #3b82f6; color: #fff; }
+  .btn.primary:hover { background: #2563eb; }
+  .btn.secondary { background: #f0f0ea; color: #1a1a18; }
+  .btn.secondary:hover { background: #e5e5de; }
+
+  /* Histórico */
+  .divider { border: none; border-top: 1.5px solid #f0f0ea; margin: 20px 0; }
+  .hist-list { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; }
+  .hist-item { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 8px 12px; background: #f5f5f0; border-radius: 8px; gap: 12px; }
+  .hist-pw { font-family: monospace; color: #1a1a18; word-break: break-all; flex: 1; letter-spacing: 0.5px; }
+  .hist-copy { background: none; border: none; cursor: pointer; font-size: 14px; color: #888; flex-shrink: 0; }
+  .hist-copy:hover { color: #3b82f6; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a1a18; color: #fff; padding: 10px 22px; border-radius: 30px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 999; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+
+  p, span, h1, label{
+    cursor: default;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1><i class="fas fa-lock"></i> Gerador de Senhas</h1>
+  <p class="sub">Senhas fortes e seguras em segundos</p>
+
+  <div class="card">
+    <!-- Display -->
+    <div class="pw-box">
+      <div class="pw-text" id="pw-display"></div>
+    </div>
+
+    <!-- Força -->
+    <div class="strength-wrap">
+      <div class="strength-top">
+        <span class="strength-lbl">Força da senha</span>
+        <span class="strength-name" id="strength-name">—</span>
+      </div>
+      <div class="bars" id="strength-bars">
+        <div class="bar" id="bar0"></div>
+        <div class="bar" id="bar1"></div>
+        <div class="bar" id="bar2"></div>
+        <div class="bar" id="bar3"></div>
+        <div class="bar" id="bar4"></div>
+      </div>
+    </div>
+
+    <!-- Comprimento -->
+    <div class="slider-wrap">
+      <div class="slider-top">
+        <span class="slider-lbl">Comprimento</span>
+        <span class="slider-val" id="pw-len-val">16</span>
+      </div>
+      <input type="range" min="4" max="64" step="1" value="16" id="pw-len"
+        oninput="document.getElementById('pw-len-val').textContent=this.value;genPw()">
+    </div>
+
+    <!-- Opções -->
+    <p class="section-label">Caracteres</p>
+    <div class="options">
+      <label class="opt checked" id="opt-upper">
+        <input type="checkbox" id="pw-upper" checked onchange="toggleOpt('opt-upper');genPw()">
+        <div class="opt-icon" style="background:#dbeafe;color:#2563eb">A</div>
+        <div><div class="opt-text">Maiúsculas</div><div class="opt-sub">A–Z</div></div>
+      </label>
+      <label class="opt checked" id="opt-lower">
+        <input type="checkbox" id="pw-lower" checked onchange="toggleOpt('opt-lower');genPw()">
+        <div class="opt-icon" style="background:#f1f5f9;color:#475569">a</div>
+        <div><div class="opt-text">Minúsculas</div><div class="opt-sub">a–z</div></div>
+      </label>
+      <label class="opt checked" id="opt-num">
+        <input type="checkbox" id="pw-num" checked onchange="toggleOpt('opt-num');genPw()">
+        <div class="opt-icon" style="background:#dcfce7;color:#16a34a">9</div>
+        <div><div class="opt-text">Números</div><div class="opt-sub">0–9</div></div>
+      </label>
+      <label class="opt" id="opt-sym">
+        <input type="checkbox" id="pw-sym" onchange="toggleOpt('opt-sym');genPw()">
+        <div class="opt-icon" style="background:#fdf2f8;color:#db2777">#</div>
+        <div><div class="opt-text">Símbolos</div><div class="opt-sub">!@#$%</div></div>
+      </label>
+    </div>
+
+    <!-- Botões -->
+    <div class="btn-row">
+      <button class="btn primary" onclick="genPw()"><i class="fas fa-arrow-rotate-left"></i> Gerar nova</button>
+      <button class="btn secondary" onclick="copyPw()"><i class="fas fa-copy"></i> Copiar</button>
+    </div>
+
+    <!-- Histórico -->
+    <hr class="divider">
+    <p class="section-label" style="margin-bottom:10px">Histórico</p>
+    <div class="hist-list" id="hist-list">
+      <p style="font-size:13px;color:#aaa">Nenhuma senha gerada ainda.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let history = [];
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function toggleOpt(id) {
+  const el = document.getElementById(id);
+  const cb = el.querySelector('input');
+  el.classList.toggle('checked', cb.checked);
+}
+
+function genPw() {
+  let upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let lower = 'abcdefghijklmnopqrstuvwxyz';
+  let nums  = '0123456789';
+  let syms  = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+  let chars = '';
+  if (document.getElementById('pw-upper').checked) chars += upper;
+  if (document.getElementById('pw-lower').checked) chars += lower;
+  if (document.getElementById('pw-num').checked)   chars += nums;
+  if (document.getElementById('pw-sym').checked)   chars += syms;
+  if (!chars) chars = lower;
+
+  const len = parseInt(document.getElementById('pw-len').value);
+  let pw = '';
+  for (let i = 0; i < len; i++) pw += chars[Math.floor(Math.random() * chars.length)];
+
+  // Renderiza colorido
+  const colored = pw.split('').map(c => {
+    if (upper.includes(c))  return `<span class="char-upper">${c}</span>`;
+    if (lower.includes(c))  return `<span class="char-lower">${c}</span>`;
+    if (nums.includes(c))   return `<span class="char-num">${c}</span>`;
+    return `<span class="char-sym">${c}</span>`;
+  }).join('');
+  document.getElementById('pw-display').innerHTML = colored;
+  document.getElementById('pw-display').dataset.plain = pw;
+
+  updateStrength(pw);
+  addHistory(pw);
+}
+
+function updateStrength(pw) {
+  let score = 0;
+  if (pw.length >= 8)  score++;
+  if (pw.length >= 12) score++;
+  if (pw.length >= 16) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[a-z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score += 2;
+
+  const levels = [
+    { name: '—',          color: '#e0e0d8', filled: 0 },
+    { name: 'Muito fraca', color: '#ef4444', filled: 1 },
+    { name: 'Fraca',       color: '#f97316', filled: 2 },
+    { name: 'Razoável',    color: '#f59e0b', filled: 3 },
+    { name: 'Boa',         color: '#84cc16', filled: 4 },
+    { name: 'Forte',       color: '#10b981', filled: 5 },
+    { name: 'Muito forte', color: '#10b981', filled: 5 },
+  ];
+  const idx = Math.min(Math.max(Math.round(score / 8 * 6), 1), 6);
+  const lvl = levels[idx];
+
+  document.getElementById('strength-name').textContent = lvl.name;
+  document.getElementById('strength-name').style.color = lvl.color;
+  for (let i = 0; i < 5; i++) {
+    document.getElementById('bar'+i).style.background = i < lvl.filled ? lvl.color : '#e8e8e2';
+  }
+}
+
+function addHistory(pw) {
+  history.unshift(pw);
+  if (history.length > 6) history.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  const el = document.getElementById('hist-list');
+  if (!history.length) { el.innerHTML = '<p style="font-size:13px;color:#aaa">Nenhuma senha gerada ainda.</p>'; return; }
+  el.innerHTML = history.map((pw,i) => `
+    <div class="hist-item">
+      <span class="hist-pw">${pw}</span>
+      <button class="hist-copy" onclick="copyText('${pw.replace(/'/g,"\\'")}', this)" title="Copiar">⎘</button>
+    </div>`).join('');
+}
+
+function copyPw() {
+  const pw = document.getElementById('pw-display').dataset.plain;
+  if (pw) navigator.clipboard.writeText(pw).then(() => showToast('✓ Senha copiada!'));
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓';
+    setTimeout(() => btn.textContent = '⎘', 1500);
+    showToast('✓ Copiado!');
+  });
+}
+
+genPw();
+</script>
+</body>
+</html>
