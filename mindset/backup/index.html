@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFlow - Sistema de Gestão de Estudos</title>
+    
+    <link rel="stylesheet" href="css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div id="auth-container" class="auth-wrapper">
+        <div class="auth-box">
+            <div class="auth-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>StudyFlow</span>
+            </div>
+            
+            <form id="login-form">
+                <h2>Iniciar Sessão</h2>
+                <div class="form-group">
+                    <label for="login-username">Nome de Utilizador</label>
+                    <input type="text" id="login-username" required placeholder="Ex: constantino">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Palavra-passe</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn-primary btn-block">Entrar</button>
+                <p class="auth-switch">Não tens conta? <a href="#" id="go-to-register">Regista-te aqui</a></p>
+            </form>
+
+            <form id="register-form" style="display: none;">
+                <h2>Criar Conta</h2>
+                <div class="form-group">
+                    <label for="reg-username">Nome de Utilizador</label>
+                    <input type="text" id="reg-username" required placeholder="Ex: constantino">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Palavra-passe</label>
+                    <input type="password" id="reg-password" required placeholder="Mínimo 4 caracteres">
+                </div>
+                <button type="submit" class="btn-primary btn-block">Criar Conta</button>
+                <p class="auth-switch">Já tens conta? <a href="#" id="go-to-login">Faz login</a></p>
+            </form>
+        </div>
+    </div>
+
+    <div class="app-container" id="main-app" style="display: none;">
+        
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>StudyFlow</span>
+            </div>
+            <nav class="menu">
+                <a href="#" class="menu-item active" id="nav-dashboard"><i class="fas fa-home"></i> Home</a>
+                <a href="#" class="menu-item" id="nav-agenda"><i class="far fa-calendar-alt"></i> Agenda</a>
+                <a href="#" class="menu-item" id="nav-subjects"><i class="fas fa-book-open"></i> Disciplinas</a>
+                <a href="#" class="menu-item" id="nav-study-zone"><i class="fas fa-laptop-code"></i> Espaço de Estudo</a>
+                <a href="#" class="menu-item" id="nav-history"><i class="fas fa-history"></i> Histórico</a>
+                <a href="#" class="menu-item" id="nav-settings"><i class="fas fa-cog"></i> Configurações</a>
+            </nav>
+            
+            <div class="user-profile-footer">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="logged-username">Aluno</span>
+                </div>
+                <button id="btn-logout" title="Sair do Sistema"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            
+            <header class="main-header">
+                <div class="welcome">
+                    <h1 id="header-title">Olá, Estudante!</h1>
+                    <p id="header-subtitle">Pronto para focar nos estudos hoje?</p>
+                </div>
+                <button class="btn-primary" id="open-modal-btn">
+                    <i class="fas fa-plus"></i> Novo Estudo
+                </button>
+            </header>
+
+            <section class="dashboard-grid view-section" id="view-dashboard">
+                <div class="card-section" id="pending-section">
+                    <h2><i class="far fa-clock"></i> Próximos Estudos</h2>
+                </div>
+                
+                <div class="card-section" id="completed-section">
+                    <h2><i class="fas fa-check-circle"></i> Já Estudado (Hoje)</h2>
+                </div>
+            </section>
+
+            <section class="view-section" id="view-agenda" style="display: none;">
+                <div class="content-box">
+                    <h2><i class="far fa-calendar-alt"></i> Teu Cronograma de Estudos</h2>
+                    <div class="agenda-timeline" id="agenda-timeline-list"></div>
+                </div>
+            </section>
+
+            <section class="view-section" id="view-subjects" style="display: none;">
+                <div class="content-box" style="margin-bottom: 25px;">
+                    <h2><i class="fas fa-plus-circle"></i> Nova Disciplina</h2>
+                    <form id="subject-form" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; margin-top: 15px;">
+                        <div class="form-group" style="flex: 2; min-width: 200px; margin-bottom: 0;">
+                            <label for="new-subject-name">Nome da Disciplina</label>
+                            <input type="text" id="new-subject-name" placeholder="Ex: Inteligência Artificial, Física..." required>
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
+                            <label for="new-subject-color">Cor de Destaque</label>
+                            <select id="new-subject-color">
+                                <option value="var(--color-primary)">Ciano (Padrão)</option>
+                                <option value="#e74c3c">Vermelho</option>
+                                <option value="#3498db">Azul</option>
+                                <option value="#2ecc71">Verde</option>
+                                <option value="#f1c40f">Amarelo</option>
+                                <option value="#9b59b6">Roxo</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary" style="height: 42px; padding: 0 25px;">Adicionar</button>
+                    </form>
+                </div>
+
+                <div class="subjects-grid" id="subjects-display-grid"></div>
+            </section>
+
+            <section class="view-section" id="view-study-zone" style="display: none;">
+                <div class="study-zone-grid">
+                    <div class="study-left-column">
+                        <div class="content-box">
+                            <h2><i class="fas fa-search"></i> Pesquisar Matérias</h2>
+                            <p class="section-desc">Procura rapidamente por temas ou disciplinas agendadas.</p>
+                            <div class="search-container">
+                                <i class="fas fa-search search-icon"></i>
+                                <input type="text" id="search-input" placeholder="Digita para pesquisar...">
+                            </div>
+                            <div class="search-results-list" id="search-results-list"></div>
+                        </div>
+
+                        <div class="content-box">
+                            <h2><i class="fas fa-edit"></i> Executar e Praticar</h2>
+                            <p class="section-desc">Digita resumos, códigos ou rascunhos rápidos aqui (salva na hora).</p>
+                            <textarea id="notebook-area" placeholder="Começa a digitar o teu resumo ou exercício aqui..."></textarea>
+                            <div class="notebook-footer">
+                                <span id="notebook-status"><i class="fas fa-check"></i> Tudo guardado na tua conta</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="study-right-column">
+                        <div class="content-box pomodoro-box">
+                            <h2><i class="fas fa-stopwatch"></i> Foco Pomodoro</h2>
+                            <p class="section-desc">Gerencia o teu tempo e mantém a concentração máxima.</p>
+                            
+                            <div class="pomodoro-modes">
+                                <button id="pomo-mode-work" class="pomo-mode-btn active">Trabalho (25m)</button>
+                                <button id="pomo-mode-break" class="pomo-mode-btn">Pausa (5m)</button>
+                            </div>
+
+                            <div class="pomodoro-display">
+                                <span id="pomo-time">25:00</span>
+                            </div>
+
+                            <div class="pomodoro-controls">
+                                <button id="pomo-start" class="btn-pomo-control start"><i class="fas fa-play"></i> Iniciar</button>
+                                <button id="pomo-pause" class="btn-pomo-control pause" style="display: none;"><i class="fas fa-pause"></i> Pausar</button>
+                                <button id="pomo-reset" class="btn-pomo-control reset"><i class="fas fa-redo"></i> Reiniciar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="view-section" id="view-modern-study" style="display: none;">
+                <div class="content-box" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <button id="btn-back-modern" class="btn-primary" style="background-color: transparent; border: 1px solid var(--border-color); color: inherit; padding: 6px 15px; width: auto;">
+                            <i class="fas fa-arrow-left"></i> Voltar
+                        </button>
+                        <h2 style="margin: 0;">Estudo Ativo: <span id="modern-study-subject-title" style="color: var(--color-primary);">Disciplina</span></h2>
+                    </div>
+
+                    <div class="bloco-pomodoro-header" style="display: flex; align-items: center; gap: 10px; background: rgba(0, 0, 0, 0.05); padding: 5px 15px; border-radius: 20px; border: 1px solid var(--border-color);">
+                        <i class="fas fa-stopwatch" style="color: var(--color-primary);"></i>
+                        <span id="modern-pomodoro-display" style="font-family: monospace; font-size: 1.2rem; font-weight: bold; color: var(--color-primary);">25:00</span>
+                        <button id="btn-modern-pomodoro-toggle" class="btn-primary" style="padding: 4px 12px; font-size: 0.8rem; border-radius: 12px; width: auto; height: auto;">Iniciar</button>
+                        <button id="btn-modern-pomodoro-reset" style="background: transparent; color: #e74c3c; border: 1px solid #e74c3c; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; cursor: pointer;">Reset</button>
+                    </div>
+                    <button id="btn-export-pdf" class="btn-primary" style="background-color: #e74c3c; border-color: #e74c3c; width: auto; padding: 0 20px;">
+                        <i class="fas fa-file-pdf"></i> Guardar em PDF
+                    </button>
+                </div>
+
+                <div class="study-zone-grid">
+                    <div class="study-left-column">
+                        <div class="content-box" id="pdf-printable-area" style="height: 100%; display: flex; flex-direction: column;">
+                            <h1 id="pdf-only-main-title" style="display: none; margin-bottom: 15px;">Relatório do Fluxo de Estudo</h1>
+                            <h2><i class="fas fa-brain"></i> Aplica o que Aprendeste</h2>
+                            <p class="section-desc">Regista as tuas conclusões e exercita a matéria de forma prática.</p>
+                            <textarea id="modern-study-notebook" placeholder="Digita aqui os teus resumos estruturados, resoluções ou mapeamento conceitual..." style="flex: 1; width: 100%; min-height: 350px; margin-top: 15px; resize: vertical;"></textarea>
+                            
+                            <div class="barra-status-textarea" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-bottom: 10px; border-bottom: 1px dashed var(--border-color);">
+                                <span id="contador-escrita-moderno" style="font-size: 0.85rem; opacity: 0.8;"><i class="fas fa-chart-line"></i> Palavras: 0 | Caracteres: 0</span>
+                                <div class="ferramentas-pratica" style="display: flex; gap: 10px;">
+                                    <button id="btn-adicionar-nota-moderna" class="btn-primary" style="background-color: #2ecc71; border-color: #2ecc71; padding: 6px 12px; width: auto; height: auto; font-size: 0.85rem;"><i class="fas fa-thumbtack"></i> Fixar Nota</button>
+                                    <button id="btn-limpar-quadro-moderno" style="background: transparent; color: #e74c3c; border: 1px solid #e74c3c; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem;"><i class="fas fa-eraser"></i> Limpar Quadro</button>
+                                </div>
+                            </div>
+                            
+                            <div id="lista-praticas-salvas" class="feed-notas" style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto;">
+                                </div>
+                            <div class="notebook-footer" style="margin-top: 10px;">
+                                <span id="modern-notebook-status"><i class="fas fa-sync-alt"></i> Armazenamento local ativo para esta matéria</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="study-right-column">
+                        <div class="content-box" style="height: 100%; display: flex; flex-direction: column;">
+                            <h2><i class="fas fa-globe"></i> Investigação Online</h2>
+                            <p class="section-desc">Consulte artigos ou referências sem sair do StudyFlow.</p>
+                            <div class="search-container" style="margin-top: 15px; margin-bottom: 15px; display: flex; gap: 10px;">
+                                <div style="position: relative; flex: 1;">
+                                    <i class="fas fa-search search-icon" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%);"></i>
+                                    <input type="text" id="modern-search-input" placeholder="Pesquisar documentações ou termos na web..." style="width: 100%; padding-left: 40px;">
+                                </div>
+                                <button id="btn-executar-busca-moderna" class="btn-primary" style="width: auto; padding: 0 20px;">Buscar</button>
+                                </div>
+                            <div class="iframe-container" style="flex: 1; min-height: 300px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; background: white;">
+                                <iframe id="modern-search-iframe" src="https://html.duckduckgo.com/html/?q=estudos" style="width: 100%; height: 100%; border: none;"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="view-section" id="view-history" style="display: none;">
+                <div class="content-box">
+                    <h2><i class="fas fa-history"></i> Histórico Completo</h2>
+                    <p class="section-desc">Aqui podes ver o registo de tudo o que completaste com sucesso.</p>
+                    <div class="history-list" id="history-log-list"></div>
+                </div>
+            </section>
+
+            <section class="view-section" id="view-settings" style="display: none;">
+                <div class="content-box">
+                    <h2><i class="fas fa-sliders-h"></i> Personalizar Aplicação</h2>
+                    <p class="section-desc">Ajusta o ambiente visual do teu StudyFlow ao teu gosto.</p>
+                    
+                    <form id="settings-form" style="margin-top: 20px;">
+                        <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 15px;">
+                            <div class="form-group" style="flex: 1; min-width: 200px;">
+                                <label for="set-theme">Modo Visual (Tema)</label>
+                                <select id="set-theme">
+                                    <option value="dark">Tema Escuro</option>
+                                    <option value="light">Tema Claro (Padrão)</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1; min-width: 200px;">
+                                <label for="set-accent-color">Cor Principal do Sistema</label>
+                                <select id="set-accent-color">
+                                    <option value="#00bcd4">Ciano Clássico</option>
+                                    <option value="#3498db">Azul Elétrico</option>
+                                    <option value="#2ecc71">Verde Esmeralda</option>
+                                    <option value="#9b59b6">Roxo Ametista</option>
+                                    <option value="#e74c3c">Vermelho Vivo</option>
+                                    <option value="#f1c40f">Amarelo Ouro</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 25px;">
+                            <div class="form-group" style="flex: 1; min-width: 200px;">
+                                <label for="set-font">Tipo de Fonte</label>
+                                <select id="set-font">
+                                    <option value="'Inter', sans-serif">Inter (Padrão Local)</option>
+                                    <option value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">Segoe UI (Sistema)</option>
+                                    <option value="'Courier New', Courier, monospace">Monospace (Terminal)</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1; min-width: 200px;">
+                                <label for="set-radius">Cantos da Interface</label>
+                                <select id="set-radius">
+                                    <option value="8px">Arredondado Padrão</option>
+                                    <option value="18px">Super Suave</option>
+                                    <option value="0px">Reto / Quadrado</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Guardar Preferences</button>
+                    </form>
+                </div>
+
+                <div class="content-box" style="margin-top: 25px; border-top: 3px solid #e74c3c;">
+                    <h2 style="color: #e74c3c;"><i class="fas fa-exclamation-triangle"></i> Gestão de Dados</h2>
+                    <p class="section-desc">Apaga de forma irreversível os teus registos e planos criados nesta conta.</p>
+                    <button id="btn-reset-data" class="btn-primary" style="background-color: #e74c3c; margin-top: 15px; border-color: #e74c3c;">Limpar Todos os Meus Estudos</button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="study-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus-circle"></i> Agendar Estudo</h2>
+                <button id="close-modal-btn" class="close-btn">&times;</button>
+            </div>
+            <form id="study-form">
+                <div class="form-group">
+                    <label for="study-title">O que vais estudar? (Tema)</label>
+                    <input type="text" id="study-title" placeholder="Ex: Álgebra Linear, Funções..." required>
+                </div>
+                <div class="form-group">
+                    <label for="study-subject">Disciplina</label>
+                    <select id="study-subject" required></select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="study-date">Data e Hora</label>
+                        <input type="datetime-local" id="study-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="study-duration">Duração</label>
+                        <input type="text" id="study-duration" placeholder="Ex: 2 horas, 45 min" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary btn-block">Guardar na Agenda</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="custom-dialog" class="modal-overlay" style="z-index: 3000;">
+        <div class="dialog-content">
+            <div class="dialog-body">
+                <i class="fas fa-exclamation-circle" id="dialog-icon"></i>
+                <p id="dialog-message">Mensagem do sistema.</p>
+            </div>
+            <div class="dialog-footer">
+                <button id="btn-dialog-ok" class="btn-primary">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    
+</body>
+</html>
